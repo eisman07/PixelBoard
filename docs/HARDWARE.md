@@ -1,0 +1,45 @@
+# Hardware
+
+## Bestätigt
+
+- Als Mikrocontroller wird ein ESP32 verwendet.
+- Der Joystick besitzt einen Taster.
+- Der Joystick besitzt ein Potentiometer für die X-Achse.
+- Der Joystick besitzt ein Potentiometer für die Y-Achse.
+- Für X und Y werden zwei ADC-Kanäle benötigt.
+- Der Joystick wird mit `3,3 V` versorgt und mit `GND` verbunden.
+
+### Bestätigte Pinbelegung
+
+| ESP32-Anschluss | Funktion | Bestandteil der aktuellen Aufgabe |
+| --- | --- | --- |
+| GPIO 14 | Joystick SW / Taster | Ja |
+| GPIO 34 | Joystick X | Ja |
+| GPIO 35 | Joystick Y | Ja |
+| GPIO 25 | Data Pin oberes Panel | Nein |
+| GPIO 26 | Data Pin unteres Panel | Nein |
+| GPIO 32 | Externer Joystick X | Nein |
+| GPIO 33 | Externer Joystick Y | Nein |
+| GPIO 27 | Externer Joystick SW | Nein |
+
+Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` konfiguriert und mit negativer Logik ausgewertet. Die Pins für Panels und externen Joystick sind bestätigte Projekt-Hardware, werden in der aktuellen Aufgabe aber nicht implementiert.
+
+### LED-Panels
+
+- 2 × WS2812-Panels mit je 8 × 32 LEDs (Quelle: `Software/Mitschrift.docx`).
+- LEDs innerhalb eines Panels vertikal im Zickzack-Muster verschaltet.
+- Die beiden Panels sind um 180° zueinander verdreht.
+- Jedes Panel hat einen eigenen Datenpin: oberes Panel GPIO 25, unteres Panel GPIO 26.
+- DHT22 zur Messung von Temperatur und Luftfeuchtigkeit ist Teil der Projekt-Hardware.
+
+## Unbekannt
+
+- `UNKNOWN`: ADC-Auflösung und Wertebereich.
+- `UNKNOWN`: Konkrete ESP32-Boardvariante.
+- `UNKNOWN`: Weitere elektrische Eigenschaften des Joystick-Moduls und seiner Potentiometer.
+- `UNKNOWN`: Orientierung und physische Richtung der Achsen. Die aktuelle Aufgabe verlangt keine Achseninvertierung.
+- `TODO`: GPIO 13 als Datenpin des DHT22 ist noch nicht bestätigt.
+- `TODO`: Physische Position von LED 0 am oberen Panel (links/rechts, oben/unten). `Software/LedMatrix/LedMatrix.h` verwendet dafür Platzhalter.
+- `TODO`: Bestätigen, dass die Panels mit der 32-LED-Seite waagrecht montiert sind (logische Matrix 32 × 16).
+- `TODO`: Bestätigen, welches der beiden Panels das gedrehte ist (derzeit angenommen: unteres).
+- `UNKNOWN`: Farbreihenfolge der WS2812 (z. B. GRB) und Stromversorgung der Panels.

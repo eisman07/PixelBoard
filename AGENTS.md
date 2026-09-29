@@ -1,0 +1,25 @@
+# Projektanweisungen
+
+## Projektüberblick
+
+Dieses Projekt enthält eine Arduino-nahe C++-Klasse für einen ESP32-Joystick mit entprelltem Taster sowie zwei analog eingelesenen Achsen.
+
+## Projektstruktur
+
+- Bestehender Quellcode und Testprogramm: `Software/class.cpp`
+- Unterrichtsmitschrift und Aufgabenbeschreibung: `Software/Mitschrift.docx`
+- Verifizierbare Anforderungen: `docs/REQUIREMENTS.md`
+- Bekannte und noch offene Hardwareangaben: `docs/HARDWARE.md`
+- Aktueller Architekturstand: `docs/ARCHITECTURE.md`
+- Testplanung und ausgeführte Prüfungen: `docs/TESTS.md`
+- FreeRTOS-Grundprogramm: `Software/FreeRTOS_ABC/FreeRTOS_ABC.ino`
+- Zentrales LED-XY-Mapping: `Software/LedMatrix/LedMatrix.h` (Host-Test: `Software/tests/test_ledmatrix.cpp`)
+
+## Arbeitsregeln
+
+- Vor Änderungen zuerst die relevanten Dateien unter `docs/` und den bestehenden Quellcode lesen.
+- Keine Pins, ADC-Auflösung, Zielplattform oder elektrischen Eigenschaften annehmen. Unbekannte Angaben als `UNKNOWN` oder `TODO` dokumentieren.
+- Die vorhandene Unterscheidung zwischen kurzem und langem Tastendruck erhalten, sofern bestätigte Anforderungen nichts anderes verlangen.
+- Änderungen klein halten und bestehende Arduino-Konventionen des Projekts berücksichtigen.
+- Tests eindeutig als geplant, ausgeführt, bestanden oder fehlgeschlagen kennzeichnen.
+- Nach bedeutenden Änderungen prüfen, ob die Kontextdateien aktualisiert werden müssen.
