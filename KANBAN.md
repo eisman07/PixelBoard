@@ -1,0 +1,594 @@
+# PixelBoard Kanban
+
+Stand: 29.09.2026. Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
+
+## Team
+
+| Entwickler | Rolle |
+|---|---|
+| Noah (Dev 1) | LED / Display / Rendering |
+| Clemens (Dev 2) | Network / Time / Weather |
+| Koray (Dev 3) | Sensor / Sheets / Joystick / Snake |
+
+## Entwicklungsworkflow
+
+Jedes neue Hardware-/Software-Feature wird grundsätzlich in dieser Reihenfolge entwickelt:
+
+1. Standalone-Version ohne FreeRTOS entwickeln
+2. isoliert testen
+3. Funktion/Klasse/Modul sauber kapseln
+4. Schnittstelle festlegen
+5. anschließend als FreeRTOS-Task integrieren
+6. Zusammenspiel mit anderen Tasks testen
+7. Context-Dokumentation aktualisieren
+8. Commit + Push
+
+**Grund:** So lassen sich Fehler der eigentlichen Feature-Implementierung klar von Fehlern der FreeRTOS-Integration unterscheiden.
+
+Zusätzliche Regeln:
+
+- Die LED-Mapping-Logik bleibt ausschließlich in `Software/LedMatrix/LedMatrix.h`. Alle Module (Text, Snake, Uhr, Wetter, Sensor) zeichnen nur über Noahs Rendering-Schnittstelle.
+- Hardwarewerte erst nach Test als bestätigt in `docs/HARDWARE.md` eintragen.
+- Testergebnisse in `docs/TESTS.md` als geplant / ausgeführt / bestanden / fehlgeschlagen kennzeichnen.
+
+## Aktueller Stand
+
+Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), erstes XY→LED-Mapping mit bestandenem Host-Test, GitHub-Repository und Context-Dokumentation sind fertig (siehe [Done](#done)). Offen sind vor allem die Bestätigung der LED-Panel-Geometrie, die Lage von LED 0 und der DHT22-Datenpin. Außerdem fehlen alle Funktionen des Pixelboards: Anzeige, Netzwerk, Sensor, Cloud und Snake.
+
+### Phasen
+
+| Phase | Deadline | Schwerpunkt |
+|---|---|---|
+| 1 | 02.10.2026 | Hardware verifizieren, erste Standalone-Tests |
+| 2 | 06.10.2026 | Kernfunktionen standalone (FastLED, setPixel, Reconnect, Wetter, Richtungen, Sheets, Snake-Modell) |
+| 3 | 09.10.2026 | Text/Laufschrift, Parsing, Sensor→Sheets, Snake-Logik, Betriebszustände |
+| 4 | 13.10.2026 | FreeRTOS-Tasks, Integration, Gesamtsystemtest |
+
+## To Do
+
+| ID | Aufgabe | Entwickler | Deadline | Abhängigkeiten | Status |
+|---|---|---|---|---|---|
+| LED-01 | Physische LED-Matrix verifizieren | Noah | 02.10.2026 | – | TODO |
+| LED-02 | XY-Mapping auf Hardware verifizieren | Noah | 02.10.2026 | LED-01 | TODO |
+| LED-03 | FastLED integrieren | Noah | 06.10.2026 | LED-02 | TODO |
+| LED-04 | setPixel implementieren | Noah | 06.10.2026 | LED-03 | TODO |
+| LED-05 | Kleine Schrift darstellen | Noah | 09.10.2026 | LED-04 | TODO |
+| LED-06 | Laufschrift | Noah | 09.10.2026 | LED-05 | TODO |
+| LED-07 | DisplayTask | Noah | 13.10.2026 | LED-04 | TODO |
+| NET-01 | WLAN Standalone-Test | Clemens | 02.10.2026 | – | TODO |
+| TIME-01 | NTP Standalone-Test | Clemens | 02.10.2026 | NET-01 | TODO |
+| NET-02 | WLAN-Reconnect | Clemens | 06.10.2026 | NET-01 | TODO |
+| WEATHER-01 | Wetter-API festlegen | Clemens | 06.10.2026 | – | TODO |
+| WEATHER-02 | Wetter Standalone-Test | Clemens | 06.10.2026 | NET-01, WEATHER-01 | TODO |
+| CLOUD-01 | Google-Sheets-Anbindung testen | Clemens | 06.10.2026 | NET-01 | TODO |
+| WEATHER-03 | Wetterdaten sauber parsen | Clemens | 09.10.2026 | WEATHER-02 | TODO |
+| TIME-02 | TimeTask | Clemens | 13.10.2026 | TIME-01, NET-02 | TODO |
+| WEATHER-04 | WeatherTask | Clemens | 13.10.2026 | WEATHER-03, NET-02 | TODO |
+| SENSOR-01 | DHT22 Datenpin bestätigen | Koray | 02.10.2026 | – | TODO |
+| SENSOR-02 | DHT22 Standalone-Test | Koray | 02.10.2026 | SENSOR-01 | TODO |
+| JOY-01 | Joystick auf echter Hardware testen | Koray | 02.10.2026 | – | TODO |
+| JOY-02 | Joystick-Richtungen ableiten | Koray | 06.10.2026 | JOY-01 | TODO |
+| GAME-01 | Snake-Datenmodell | Koray | 06.10.2026 | – | TODO |
+| CLOUD-02 | DHT22-Daten in Google Sheets | Koray | 09.10.2026 | SENSOR-02, CLOUD-01 | TODO |
+| GAME-02 | Futter und Wachstum | Koray | 09.10.2026 | GAME-01 | TODO |
+| GAME-03 | Kollision / Game Over | Koray | 09.10.2026 | GAME-01 | TODO |
+| GAME-04 | Joystick mit Snake verbinden | Koray | 09.10.2026 | GAME-01, JOY-02 | TODO |
+| GAME-05 | SnakeTask / Rendering integrieren | Koray | 13.10.2026 | GAME-01, GAME-02, GAME-03, GAME-04, LED-04 | TODO |
+| INT-01 | Betriebszustände definieren | Alle | 09.10.2026 | – | TODO |
+| INT-02 | Tasks zusammenführen | Alle | 13.10.2026 | INT-01, LED-07, TIME-02, WEATHER-04, CLOUD-02, GAME-05 | TODO |
+| INT-03 | Gesamtsystemtest | Alle | 13.10.2026 | INT-02 | TODO |
+
+---
+
+## Noah – LED / Display
+
+### LED-01 – Physische LED-Matrix verifizieren
+
+**Verantwortlich:** Noah  
+**Deadline:** 02.10.2026  
+**Abhängigkeiten:** Keine  
+**Status:** TODO
+
+#### Beschreibung
+
+Beide 8×32-WS2812-Panels (oben GPIO 25, unten GPIO 26) an echter Hardware testen. Folgendes feststellen: die Position von LED 0, die Orientierung des oberen und des unteren Panels, welches Panel um 180° gedreht ist und ob die logische Gesamtmatrix 32×16 beträgt.
+
+#### Definition of Done
+
+- Hardwareorientierung eindeutig bekannt
+- offene TODOs in `LedMatrix.h` (`LED0_RECHTS`, `LED0_UNTEN`, gedrehtes Panel, Montagerichtung) können durch bestätigte Werte ersetzt werden
+- Ergebnisse in `docs/HARDWARE.md` dokumentiert
+
+### LED-02 – XY-Mapping auf Hardware verifizieren
+
+**Verantwortlich:** Noah  
+**Deadline:** 02.10.2026  
+**Abhängigkeiten:** LED-01  
+**Status:** TODO
+
+#### Beschreibung
+
+Testpixel an (0,0), (31,0), (0,15) und (31,15) anzeigen. Zusätzlich den Übergang zwischen den beiden Panels (Zeilen 7 und 8) testen.
+
+#### Definition of Done
+
+- jede getestete Koordinate landet am erwarteten physischen Pixel
+- Mapping stimmt mit echter Hardware überein
+- Host-Test `Software/tests/test_ledmatrix.cpp` läuft weiterhin erfolgreich; Erwartungswerte bei Bedarf an die bestätigte Geometrie angepasst
+
+### LED-03 – FastLED integrieren
+
+**Verantwortlich:** Noah  
+**Deadline:** 06.10.2026  
+**Abhängigkeiten:** LED-02  
+**Status:** TODO
+
+#### Beschreibung
+
+FastLED installieren und einbinden. Beide Panels über die bestätigten Pins mit dem zentralen LED-Puffer (512 LEDs, zwei `addLeds`-Aufrufe) ansteuern.
+
+#### Definition of Done
+
+- beide Panels können gleichzeitig angesteuert werden
+- Testfarbe kann ausgegeben werden
+- Projekt kompiliert erfolgreich
+
+### LED-04 – setPixel implementieren
+
+**Verantwortlich:** Noah  
+**Deadline:** 06.10.2026  
+**Abhängigkeiten:** LED-03  
+**Status:** TODO
+
+#### Beschreibung
+
+Eine zentrale Schnittstelle `setPixel(x, y, color)` bereitstellen, die intern `LedMatrix::xyZuIndex()` nutzt. Sie ist die Rendering-Schnittstelle für alle anderen Module.
+
+#### Definition of Done
+
+- beliebige gültige XY-Koordinate kann gesetzt werden
+- ungültige Koordinaten verursachen keinen fehlerhaften Speicherzugriff
+- gesamte Mapping-Logik bleibt zentral
+- Schnittstelle in `docs/ARCHITECTURE.md` dokumentiert, damit Koray und Clemens sie verwenden können
+
+### LED-05 – Kleine Schrift darstellen
+
+**Verantwortlich:** Noah  
+**Deadline:** 09.10.2026  
+**Abhängigkeiten:** LED-04  
+**Status:** TODO
+
+#### Beschreibung
+
+Kleine Zeichen und Zahlen über das zentrale XY-System darstellen. Vorher entscheiden, ob eine eigene kleine Schrift oder eine Library (z. B. LEDText von Aaron Liddiment) verwendet wird. Dabei Kompatibilität mit ESP32, FastLED und dem zentralen Mapping prüfen.
+
+#### Definition of Done
+
+- mehrere Buchstaben und Zahlen korrekt darstellbar
+- keine direkte physische LED-Index-Berechnung außerhalb der Mapping-Schicht
+- Entscheidung eigene Schrift / Library dokumentiert
+
+### LED-06 – Laufschrift
+
+**Verantwortlich:** Noah  
+**Deadline:** 09.10.2026  
+**Abhängigkeiten:** LED-05  
+**Status:** TODO
+
+#### Beschreibung
+
+Text horizontal über die Matrix laufen lassen, aufbauend auf LED-05.
+
+#### Definition of Done
+
+- frei wählbarer Text läuft über die komplette Matrix
+- Geschwindigkeit einfach einstellbar
+
+### LED-07 – DisplayTask
+
+**Verantwortlich:** Noah  
+**Deadline:** 13.10.2026  
+**Abhängigkeiten:** LED-04  
+**Status:** TODO
+
+#### Beschreibung
+
+Die Display-Ausgabe in die FreeRTOS-Architektur integrieren. Festlegen, wie andere Tasks Inhalte an die Anzeige übergeben, und den dafür nötigen Schutz gemeinsamer Daten (z. B. Mutex oder Queue) gezielt wählen.
+
+#### Definition of Done
+
+- Display-Task läuft ohne Busy-Loop
+- andere Module müssen FastLED nicht direkt verwenden
+- Zugriff mehrerer Tasks auf die Anzeige ist bewusst synchronisiert
+
+---
+
+## Clemens – Network / Time / Weather
+
+### NET-01 – WLAN Standalone-Test
+
+**Verantwortlich:** Clemens  
+**Deadline:** 02.10.2026  
+**Abhängigkeiten:** Keine  
+**Status:** TODO
+
+#### Beschreibung
+
+Ein Standalone-ESP32-Programm ohne eigenen FreeRTOS-Task erstellen, das sich mit dem WLAN verbindet. Zugangsdaten nicht ins Repository committen.
+
+#### Definition of Done
+
+- ESP32 verbindet sich mit WLAN
+- Status und IP-Adresse werden über Serial ausgegeben
+- Verbindungsfehler sind erkennbar
+
+### TIME-01 – NTP Standalone-Test
+
+**Verantwortlich:** Clemens  
+**Deadline:** 02.10.2026  
+**Abhängigkeiten:** NET-01  
+**Status:** TODO
+
+#### Beschreibung
+
+Die aktuelle Uhrzeit über einen NTP-Server abrufen, inklusive Zeitzone und Sommerzeit.
+
+#### Definition of Done
+
+- korrekte lokale Uhrzeit wird über Serial ausgegeben
+- keine fest kodierte Beispielzeit
+
+### NET-02 – WLAN-Reconnect
+
+**Verantwortlich:** Clemens  
+**Deadline:** 06.10.2026  
+**Abhängigkeiten:** NET-01  
+**Status:** TODO
+
+#### Beschreibung
+
+Einen Verbindungsverlust erkennen und sinnvoll darauf reagieren.
+
+#### Definition of Done
+
+- ESP32 kann nach Verbindungsverlust wieder verbinden
+- kein endlos blockierender Code
+
+### WEATHER-01 – Wetter-API festlegen
+
+**Verantwortlich:** Clemens  
+**Deadline:** 06.10.2026  
+**Abhängigkeiten:** Keine  
+**Status:** TODO
+
+#### Beschreibung
+
+Eine geeignete Wetter-API auswählen, die mindestens die Außentemperatur liefert.
+
+#### Definition of Done
+
+- dokumentiert: verwendeter Endpoint, benötigte Werte, eventuelle API-Schlüssel (nicht im Repository), erwartetes Datenformat
+
+### WEATHER-02 – Wetter Standalone-Test
+
+**Verantwortlich:** Clemens  
+**Deadline:** 06.10.2026  
+**Abhängigkeiten:** NET-01, WEATHER-01  
+**Status:** TODO
+
+#### Beschreibung
+
+Wetterdaten vom ESP32 aus mit einem Standalone-Programm abrufen.
+
+#### Definition of Done
+
+- aktuelle Außentemperatur wird vom ESP32 aus dem Internet abgerufen
+- Wert wird über Serial ausgegeben
+
+### CLOUD-01 – Google-Sheets-Anbindung testen
+
+**Verantwortlich:** Clemens (umverteilt von Koray, siehe Fairness)  
+**Deadline:** 06.10.2026  
+**Abhängigkeiten:** NET-01  
+**Status:** TODO
+
+#### Beschreibung
+
+Zunächst Testdaten vom ESP32 in eine Google-Tabelle übertragen. Das ist eine HTTP-Anbindung und passt technisch zur WLAN-/API-Arbeit. Das Ergebnis ist eine einfache Sende-Funktion, die Koray in CLOUD-02 verwendet.
+
+#### Definition of Done
+
+- mindestens ein Testwert erscheint automatisch im Sheet
+- Sende-Schnittstelle und Einrichtung (Sheet, Skript/Endpoint, ohne Geheimnisse) dokumentiert
+
+### WEATHER-03 – Wetterdaten sauber parsen
+
+**Verantwortlich:** Clemens  
+**Deadline:** 09.10.2026  
+**Abhängigkeiten:** WEATHER-02  
+**Status:** TODO
+
+#### Beschreibung
+
+Die Serverantwort robust auswerten.
+
+#### Definition of Done
+
+- Außentemperatur wird aus der Serverantwort extrahiert
+- fehlerhafte/fehlende Antworten führen nicht zum Absturz
+
+### TIME-02 – TimeTask
+
+**Verantwortlich:** Clemens  
+**Deadline:** 13.10.2026  
+**Abhängigkeiten:** TIME-01, NET-02  
+**Status:** TODO
+
+#### Beschreibung
+
+Die Uhrzeit in einen FreeRTOS-Task integrieren. Die Anzeige erfolgt über Noahs Display-Schnittstelle.
+
+#### Definition of Done
+
+- Uhrzeit wird über einen geeigneten FreeRTOS-Task aktualisiert
+- kein unnötig häufiges NTP-Polling
+
+### WEATHER-04 – WeatherTask
+
+**Verantwortlich:** Clemens  
+**Deadline:** 13.10.2026  
+**Abhängigkeiten:** WEATHER-03, NET-02  
+**Status:** TODO
+
+#### Beschreibung
+
+Den Wetterabruf in einen periodischen FreeRTOS-Task integrieren.
+
+#### Definition of Done
+
+- Wetterdaten werden periodisch aktualisiert
+- Netzwerkfehler blockieren andere Tasks nicht
+
+---
+
+## Koray – Sensor / Joystick / Snake / Sheets
+
+### SENSOR-01 – DHT22 Datenpin bestätigen
+
+**Verantwortlich:** Koray  
+**Deadline:** 02.10.2026  
+**Abhängigkeiten:** Keine  
+**Status:** TODO
+
+#### Beschreibung
+
+Den tatsächlich verwendeten GPIO feststellen. GPIO 13 ist nur ein möglicher Kandidat und gilt ohne Hardwaretest nicht als bestätigt.
+
+#### Definition of Done
+
+- Datenpin eindeutig bekannt
+- `docs/HARDWARE.md` aktualisiert
+
+### SENSOR-02 – DHT22 Standalone-Test
+
+**Verantwortlich:** Koray  
+**Deadline:** 02.10.2026  
+**Abhängigkeiten:** SENSOR-01  
+**Status:** TODO
+
+#### Beschreibung
+
+Den DHT22 mit einem Standalone-Programm ohne FreeRTOS-Task auslesen.
+
+#### Definition of Done
+
+- Temperatur wird seriell ausgegeben
+- Luftfeuchtigkeit wird seriell ausgegeben
+- Werte sind plausibel
+
+### JOY-01 – Joystick auf echter Hardware testen
+
+**Verantwortlich:** Koray  
+**Deadline:** 02.10.2026  
+**Abhängigkeiten:** Keine  
+**Status:** TODO
+
+#### Beschreibung
+
+Die bestehende Joystick-Klasse (`Software/class.cpp`) mit GPIO 14 = Button, GPIO 34 = X und GPIO 35 = Y testen. Dabei auch den ADC-Wertebereich und die Achsenrichtung notieren (in `docs/HARDWARE.md` derzeit `UNKNOWN`).
+
+#### Definition of Done
+
+- X-Werte verändern sich korrekt
+- Y-Werte verändern sich korrekt
+- kurzer Tastendruck funktioniert
+- langer Tastendruck funktioniert
+- Ergebnisse in `docs/TESTS.md` dokumentiert
+
+### JOY-02 – Joystick-Richtungen ableiten
+
+**Verantwortlich:** Koray  
+**Deadline:** 06.10.2026  
+**Abhängigkeiten:** JOY-01  
+**Status:** TODO
+
+#### Beschreibung
+
+Aus den rohen X-/Y-Werten die Zustände UP, DOWN, LEFT, RIGHT und NEUTRAL ableiten. Die bestehende Tasterfunktion bleibt dabei erhalten.
+
+#### Definition of Done
+
+- Richtungen werden zuverlässig erkannt
+- Ausgabe zunächst über Serial testbar
+
+### GAME-01 – Snake-Datenmodell
+
+**Verantwortlich:** Koray  
+**Deadline:** 06.10.2026  
+**Abhängigkeiten:** Keine  
+**Status:** TODO
+
+#### Beschreibung
+
+Snake zunächst unabhängig von echter LED-Hardware entwickeln: Spielfeld, Schlange, Position, Richtung und Bewegung.
+
+#### Definition of Done
+
+- Schlange kann logisch über ein 32×16-Spielfeld bewegt werden
+
+### CLOUD-02 – DHT22-Daten in Google Sheets
+
+**Verantwortlich:** Koray  
+**Deadline:** 09.10.2026  
+**Abhängigkeiten:** SENSOR-02, CLOUD-01  
+**Status:** TODO
+
+#### Beschreibung
+
+Die DHT22-Messwerte mit Clemens' Sende-Funktion aus CLOUD-01 regelmäßig übertragen.
+
+#### Definition of Done
+
+- Temperatur wird übertragen
+- Luftfeuchtigkeit wird übertragen
+- Übertragung erfolgt in sinnvollen Intervallen
+
+### GAME-02 – Futter und Wachstum
+
+**Verantwortlich:** Koray  
+**Deadline:** 09.10.2026  
+**Abhängigkeiten:** GAME-01  
+**Status:** TODO
+
+#### Beschreibung
+
+Futterlogik im Snake-Modell ergänzen.
+
+#### Definition of Done
+
+- Futter wird erzeugt
+- Schlange erkennt Futter
+- Schlange wächst
+
+### GAME-03 – Kollision / Game Over
+
+**Verantwortlich:** Koray  
+**Deadline:** 09.10.2026  
+**Abhängigkeiten:** GAME-01  
+**Status:** TODO
+
+#### Beschreibung
+
+Kollisionen und Spielende im Snake-Modell ergänzen.
+
+#### Definition of Done
+
+- Wandkollision erkannt
+- Selbstkollision erkannt
+- Game-Over-Zustand vorhanden
+
+### GAME-04 – Joystick mit Snake verbinden
+
+**Verantwortlich:** Koray  
+**Deadline:** 09.10.2026  
+**Abhängigkeiten:** GAME-01, JOY-02  
+**Status:** TODO
+
+#### Beschreibung
+
+Die Richtungen aus JOY-02 als Steuerung an das Snake-Modell übergeben.
+
+#### Definition of Done
+
+- Snake lässt sich mit dem Joystick steuern
+
+### GAME-05 – SnakeTask / Rendering integrieren
+
+**Verantwortlich:** Koray  
+**Deadline:** 13.10.2026  
+**Abhängigkeiten:** GAME-01, GAME-02, GAME-03, GAME-04, LED-04  
+**Status:** TODO
+
+#### Beschreibung
+
+Snake als FreeRTOS-Task integrieren und auf der Matrix darstellen. **Wichtig:** Dafür wird ausschließlich Noahs Rendering-Schnittstelle (`setPixel`) verwendet, keine eigene LED-Mapping- oder Rendering-Implementierung.
+
+#### Definition of Done
+
+- Snake läuft auf der echten Matrix
+- Joystick steuert Snake
+- Spiellogik läuft als geeigneter FreeRTOS-Task
+
+---
+
+## Integration
+
+### INT-01 – Betriebszustände definieren
+
+**Verantwortlich:** Alle  
+**Deadline:** 09.10.2026  
+**Abhängigkeiten:** Keine  
+**Status:** TODO
+
+#### Beschreibung
+
+Gemeinsam die Betriebszustände festlegen (mögliche Modi: CLOCK, WEATHER, SENSOR, SNAKE). Für jeden Modus bestimmen, welche Tasks aktiv, pausiert oder deaktiviert sind und wie mit dem Joystick gewechselt wird.
+
+#### Definition of Done
+
+- eindeutige Betriebszustände festgelegt
+- klar definiert, welche Tasks pro Modus benötigt werden
+- Ergebnis in `docs/ARCHITECTURE.md` dokumentiert
+
+### INT-02 – Tasks zusammenführen
+
+**Verantwortlich:** Alle (jeder integriert seinen eigenen Bereich)  
+**Deadline:** 13.10.2026  
+**Abhängigkeiten:** INT-01, LED-07, TIME-02, WEATHER-04, CLOUD-02, GAME-05  
+**Status:** TODO
+
+#### Beschreibung
+
+Alle Tasks in ein gemeinsames Programm zusammenführen, gesteuert über die Betriebszustände aus INT-01.
+
+#### Definition of Done
+
+- gemeinsames Programm kompiliert
+- alle Bereiche laufen als eigene Tasks im gemeinsamen Programm
+- Modus-Wechsel aktiviert/pausiert die passenden Tasks
+
+### INT-03 – Gesamtsystemtest
+
+**Verantwortlich:** Alle  
+**Deadline:** 13.10.2026  
+**Abhängigkeiten:** INT-02  
+**Status:** TODO
+
+#### Beschreibung
+
+Das Gesamtsystem auf echter Hardware testen: Uhr, Wetter, Sensor, Google Sheets, Snake, Joystick, LED-Anzeige, den Wechsel zwischen Betriebszuständen und die Stabilität mehrerer FreeRTOS-Tasks.
+
+#### Definition of Done
+
+- alle genannten Punkte getestet
+- Ergebnisse als bestanden/fehlgeschlagen in `docs/TESTS.md` dokumentiert
+- gefundene Fehler als neue Kanban-Aufgaben erfasst
+
+---
+
+## Fairness
+
+- **Noah:** 7 Aufgaben. Wenige, aber aufwendige Tickets: Hardware-Verifikation, FastLED, Schrift/Laufschrift und der DisplayTask mit Synchronisation. Außerdem stellt er die Schnittstelle bereit, von der alle abhängen.
+- **Clemens:** 9 Aufgaben. Externe APIs (Wetter, NTP, Google Sheets), Fehlerbehandlung und zwei Tasks.
+- **Koray:** 10 Aufgaben. Ursprünglich 11 inklusive CLOUD-01. CLOUD-01 wurde zu Clemens verschoben, weil es reine Netzwerk-/HTTP-Arbeit ist und Koray mit Sensor, Joystick und dem kompletten Snake-Spiel sonst deutlich mehr Aufwand hätte. Die Snake-Tickets sind einzeln klein. Die Hauptverantwortung für Sheets (CLOUD-02) bleibt bei Koray.
+
+## Done
+
+| Punkt | Nachweis |
+|---|---|
+| Joystick-Klasse implementiert (Taster kurz/lang, X/Y-Rohwerte) | `Software/class.cpp` |
+| FreeRTOS-Test mit drei Tasks (A 2 s, B 3 s, C 5 s), erfolgreich auf echter ESP32-Hardware ausgeführt | `Software/FreeRTOS_ABC/FreeRTOS_ABC.ino` |
+| Erstes XY→LED-Mapping implementiert (Platzhalter für LED 0, siehe LED-01) | `Software/LedMatrix/LedMatrix.h` |
+| Host-Test für XY-Mapping erfolgreich | `Software/tests/test_ledmatrix.cpp` |
+| GitHub-Repository eingerichtet | `eisman07/PixelBoard` |
+| Context-Engineering-Struktur vorhanden | `AGENTS.md`, `docs/` |

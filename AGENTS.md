@@ -12,6 +12,7 @@ Dieses Projekt enthält eine Arduino-nahe C++-Klasse für einen ESP32-Joystick m
 - Bekannte und noch offene Hardwareangaben: `docs/HARDWARE.md`
 - Aktueller Architekturstand: `docs/ARCHITECTURE.md`
 - Testplanung und ausgeführte Prüfungen: `docs/TESTS.md`
+- Projektplanung und offene Aufgaben: `KANBAN.md`
 - FreeRTOS-Grundprogramm: `Software/FreeRTOS_ABC/FreeRTOS_ABC.ino`
 - Zentrales LED-XY-Mapping: `Software/LedMatrix/LedMatrix.h` (Host-Test: `Software/tests/test_ledmatrix.cpp`)
 
