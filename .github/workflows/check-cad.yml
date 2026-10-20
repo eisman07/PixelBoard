@@ -1,0 +1,23 @@
+name: CAD checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test CAD preparation and commit hook
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: Check CAD changes in pull request
+        env:
+          CAD_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/check_cad.py --base "$CAD_BASE_SHA"

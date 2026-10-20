@@ -16,3 +16,10 @@ build/
 # Generic temporary files
 *.tmp
 *.temp
+
+# Creo revisions remain local; already tracked revisions stay tracked.
+*.[pP][rR][tT].[0-9]*
+
+# Python tooling
+__pycache__/
+*.pyc

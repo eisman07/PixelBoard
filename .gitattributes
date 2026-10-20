@@ -1,0 +1,2 @@
+# Git for Windows must also check out executable shell hooks with LF endings.
+.githooks/* text eol=lf

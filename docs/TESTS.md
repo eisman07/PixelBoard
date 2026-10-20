@@ -1,5 +1,20 @@
 # Tests
 
+## CAD-Workflow (2026-10-20)
+
+- **Ausgeführt und bestanden:** `python3 -m unittest discover -s scripts/tests -v` mit Python 3.14.4 und Git 2.45.1 auf macOS: 19 Tests in temporären Verzeichnissen/Git-Repositories.
+- **Bestanden:** Numerische Auswahl `.10` vor `.9`, getrennte Bauteile und Verzeichnisse, Großschreibung `.PRT`, fehlende Quellen bzw. Verzeichnisse, Inhaltsänderungen gleicher Größe, Erhalt unveränderter Ziel-Zeitstempel.
+- **Bestanden:** Verschwundene Quelldatei und simulierter Kopierfehler lassen bestehende Ziele intakt; temporäre Dateien werden aufgeräumt. Symlink-Ziele werden zurückgewiesen.
+- **Bestanden:** Ohne `--stage` kein Staging; mit `--stage` ausschließlich vorbereitete CAD-Ziele zusätzlich im Index, auch nach vorheriger Vorbereitung. Unveränderte Indexstände werden nicht neu gestagt.
+- **Bestanden:** Echte Commits mit installiertem Hook nehmen CAD-Ziele auf, lassen andere ungestagte Dateien ungestagt und brechen bei Kopier-/Ziel- sowie `git add`-Fehlern ab. Wiederholung nach abgebrochenem Commit erfolgreich.
+- **Bestanden:** Git benötigt bei einem anfangs leeren Index besondere Behandlung; CAD-only-Hook-Test mit `--allow-empty`, regulärer Commit mit bereits gestagter Datei separat getestet. Empfohlener CAD-only-Ablauf: zuerst Skript mit `--stage`, siehe `CAD_WORKFLOW.md`.
+- **Bestanden:** `.gitignore` erhält getrackte Altdateien. PR-Prüfung erlaubt unveränderte Altbestände und feste `.prt`-Namen, lehnt neue/geänderte nummerierte Dateien ab.
+- **Ausgeführt und bestanden:** Vorbereitung im Projekt erzeugte `gitter.prt` aus `.18` sowie `eckteil.prt` aus `.12`; byteweise Zielvergleiche erfolgreich. SHA-256 und Änderungszeit aller 31 vorhandenen Originaldateien unverändert. Zweiter Lauf änderte weder Zielinhalt noch Ziel-Zeitstempel.
+- **Ausgeführt:** Lokaler Hook mit `core.hooksPath=.githooks` eingerichtet; keine Projekt-Commits oder Pushes im Rahmen dieser Implementierung.
+- **Nicht ausgeführt:** Tests unter Windows/Linux, Ausführung der Action auf GitHub und fachliches Öffnen der CAD-Dateien in Creo. Die Action führt die Tests künftig auf Ubuntu bei Pull Requests aus.
+
+Anforderungen: CAD-001 bis CAD-006 in `REQUIREMENTS.md`. Einrichtung und Grenzen: `CAD_WORKFLOW.md`.
+
 ## Vorhandenes Testprogramm
 
 `Software/class.cpp` enthält ein einfaches Arduino-Testprogramm. Es ruft `aktualisiere()` in `loop()` auf, gibt erkannte kurze beziehungsweise lange Tastendrücke sofort aus und meldet die gespeicherten X- und Y-Werte alle 500 ms über `Serial`.
