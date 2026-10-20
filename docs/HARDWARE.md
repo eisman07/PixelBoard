@@ -1,5 +1,10 @@
 # Hardware
 
+## CAD-Dateien
+
+- `Hardware/Pixelboard/` enthält die versionierten CAD-Dateien `eckteil.prt.*` und `gitter.prt.*` sowie die vorhandene Protokolldatei `std.out`.
+- Alle vorhandenen Dateiversionen werden aufbewahrt.
+
 ## Bestätigt
 
 - Als Mikrocontroller wird ein ESP32 verwendet.
