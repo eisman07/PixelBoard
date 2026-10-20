@@ -15,6 +15,7 @@ Dieses Projekt enthält eine Arduino-nahe C++-Klasse für einen ESP32-Joystick m
 - Projektplanung und offene Aufgaben: `KANBAN.md`
 - FreeRTOS-Grundprogramm: `Software/FreeRTOS_ABC/FreeRTOS_ABC.ino`
 - Zentrales LED-XY-Mapping: `Software/LedMatrix/LedMatrix.h` (Host-Test: `Software/tests/test_ledmatrix.cpp`)
+- CAD-Vorbereitung, Hook-Einrichtung und PR-Prüfung: `docs/CAD_WORKFLOW.md` (Skript: `scripts/prepare_cad.py`, Tests: `scripts/tests/`)
 
 ## Arbeitsregeln
 
@@ -24,3 +25,4 @@ Dieses Projekt enthält eine Arduino-nahe C++-Klasse für einen ESP32-Joystick m
 - Änderungen klein halten und bestehende Arduino-Konventionen des Projekts berücksichtigen.
 - Tests eindeutig als geplant, ausgeführt, bestanden oder fehlgeschlagen kennzeichnen.
 - Nach bedeutenden Änderungen prüfen, ob die Kontextdateien aktualisiert werden müssen.
+- CAD-Originale `*.prt.N` lokal bewahren; feste `.prt`-Namen mit dem Vorbereitungsskript erzeugen. Bereits getrackte Versionen nicht ohne gesonderte Freigabe entfernen.

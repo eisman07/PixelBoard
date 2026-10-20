@@ -23,6 +23,15 @@
 - Die Achsenzugriffe heißen `getX()` und `getY()`.
 - Die bestehende Kurz-/Langdruck-Semantik bleibt einschließlich ihrer dokumentierten Einschränkungen unverändert.
 
+## CAD-Workflow (Nutzerauftrag vom 2026-10-20)
+
+- **CAD-001:** Je Verzeichnis und Basisname muss die höchste numerische `*.prt.N`-Version auf den festen `.prt`-Namen kopiert werden; Originale bleiben erhalten.
+- **CAD-002:** Unveränderte Zieldateien dürfen nicht neu geschrieben werden. Fehlende Quellen dürfen keine bestehenden Ziele löschen.
+- **CAD-003:** `--stage` und der Pre-Commit-Hook dürfen ausschließlich vorbereitete CAD-Ziele zusätzlich stagen; Fehler müssen den Commit abbrechen.
+- **CAD-004:** Nummerierte Creo-Dateien müssen für neue Git-Aufnahmen ignoriert werden. Bereits getrackte Dateien dürfen ohne gesonderte Freigabe nicht entfernt werden.
+- **CAD-005:** Eine PR-Prüfung muss automatisierte CAD-Tests ausführen und neue bzw. geänderte nummerierte Dateien zurückweisen; unveränderte Altbestände bleiben erlaubt.
+- **CAD-006:** Die einmalige Hook-Einrichtung muss für macOS und Windows dokumentiert sein. Es erfolgen keine automatischen Pushes.
+
 ## Quelle
 
 Die bestätigten Anforderungen stammen aus den aktuellen Aufgabenstellungen und aus `Software/Mitschrift.docx`.

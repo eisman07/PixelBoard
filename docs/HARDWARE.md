@@ -4,6 +4,7 @@
 
 - `Hardware/Pixelboard/` enthält die versionierten CAD-Dateien `eckteil.prt.*` und `gitter.prt.*` sowie die vorhandene Protokolldatei `std.out`.
 - Alle vorhandenen Dateiversionen werden aufbewahrt.
+- Neue CAD-Stände werden unter festen `.prt`-Namen vorbereitet. Skript, Hook-Einrichtung und PR-Ablauf: `docs/CAD_WORKFLOW.md`. Bereits getrackte nummerierte Dateien bleiben erhalten.
 
 ## Bestätigt
 
