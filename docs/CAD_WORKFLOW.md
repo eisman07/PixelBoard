@@ -9,6 +9,17 @@ höchste **numerische** Versionsnummer auf den festen Namen kopiert,
 beispielsweise `gitter.prt.10` nach `gitter.prt`. `.PRT` wird ebenfalls erkannt.
 Es werden ausschließlich Namen mit rein numerischem Suffix verarbeitet.
 
+Ausnahme für bereits eingecheckte Altbestände: Ist auch die feste `.prt`
+bereits in `HEAD` enthalten, werden unveränderte, ebenfalls in `HEAD`
+enthaltene nummerierte Quellen von der Auswahl ausgeschlossen. Sie sind
+historische Dateien und dürfen einen freigegebenen Stand nach einem Pull
+nicht zurücksetzen. Neue lokale Versionen und gegenüber `HEAD` bearbeitete
+nummerierte Quellen bleiben zulässig; unter diesen gewinnt die höchste
+Versionsnummer. Auch eine neue `.1` kann so nach dem Öffnen der festen Datei
+weiterverarbeitet werden, obwohl eine unveränderte alte `.18` archiviert ist.
+Ohne eingecheckte feste Zieldatei bleibt die ursprüngliche Versionsauswahl
+erhalten. Alle Altdateien bleiben lokal und in Git bestehen.
+
 Originaldateien bleiben erhalten. Die Zieldatei wird anhand ihres Inhalts
 verglichen und nur bei Änderungen atomar ersetzt. Ohne nummerierte Quellen
 bleiben vorhandene feste Dateien unverändert; es werden keine Dateien gelöscht.
@@ -25,13 +36,13 @@ Bereinigung mit `git rm` oder `git rm --cached` ohne gesonderte Freigabe.
 Auch `git add -A` oder `git commit -a` können weiterhin geänderte getrackte
 Altversionen aufnehmen; die PR-Prüfung weist solche Änderungen zurück.
 
-Solange diese Altversionen getrackt sind, liefert auch ein frischer Clone die
-alten nummerierten Quellen mit. Das Skript kann nicht erkennen, ob eine
-unnummerierte Datei aus einem anderen Branch fachlich neuer ist: Es kopiert
-immer die höchste **lokal vorhandene** nummerierte Quelle. Nach einem Pull
-deshalb vor dem nächsten Commit sicherstellen, dass die lokalen Creo-Quellen
-zum gewünschten Stand gehören. Das dauerhafte Entfernen der Altversionen aus
-dem Git-Index ist eine separate, noch nicht freigegebene Migration.
+Solange diese Altversionen getrackt sind, liefert auch ein frischer Clone sie
+mit. Der obige Schutz verhindert die automatische Rückkehr zu unveränderten
+Archiven. Eine neue oder bearbeitete lokale Quelle kann das Skript fachlich
+jedoch nicht bewerten. Nach einem Pull deshalb sicherstellen, dass lokale
+Creo-Änderungen weiterhin zum gewünschten Stand gehören. Das dauerhafte
+Entfernen der Altversionen aus dem Git-Index bleibt eine separate, noch
+nicht freigegebene Migration.
 
 ## Einmalige Einrichtung je Clone
 
