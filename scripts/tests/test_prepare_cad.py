@@ -72,6 +72,52 @@ class CadTests(unittest.TestCase):
         self.assertEqual((self.root / "Hardware/gitter.prt.9").read_bytes(), b"old")
         self.assertEqual((self.root / "Hardware/gitter.prt.10").read_bytes(), b"new")
 
+    def test_assembly_numeric_selection_and_staging(self):
+        self.init_git()
+        self.write("CAD/pixelboard.asm.9", b"old")
+        self.write("CAD/pixelboard.asm.10", b"new")
+        self.write("CAD/other.ASM.2", b"uppercase")
+        self.prepare(stage=True)
+        self.assertEqual((self.root / "CAD/pixelboard.asm").read_bytes(), b"new")
+        self.assertEqual((self.root / "CAD/other.ASM").read_bytes(), b"uppercase")
+        self.assertEqual((self.root / "CAD/pixelboard.asm.9").read_bytes(), b"old")
+        names = set(self.git("diff", "--cached", "--name-only").stdout.splitlines())
+        self.assertEqual(names, {"CAD/pixelboard.asm", "CAD/other.ASM"})
+
+    def test_assembly_hook_stages_only_stable_name(self):
+        self.init_git()
+        self.install_hook()
+        self.write("pixelboard.asm.5", b"assembly")
+        self.git("commit", "--allow-empty", "-qm", "Assembly")
+        names = self.git("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD").stdout.splitlines()
+        self.assertEqual(names, ["pixelboard.asm"])
+
+    def test_archived_assembly_does_not_revert_stable_name(self):
+        self.init_git()
+        self.write("pixelboard.asm.5", b"archive")
+        self.write("pixelboard.asm", b"reviewed")
+        self.git("add", "pixelboard.asm", "pixelboard.asm.5")
+        self.git("commit", "-qm", "Archive")
+        self.prepare(stage=True)
+        self.assertEqual((self.root / "pixelboard.asm").read_bytes(), b"reviewed")
+        self.assertEqual(self.git("diff", "--cached", "--name-only").stdout, "")
+
+    def test_pr_check_allows_stable_assembly_and_rejects_numbered_assembly(self):
+        self.init_git()
+        base = self.git("rev-parse", "HEAD").stdout.strip()
+        self.write("pixelboard.asm")
+        self.git("add", "pixelboard.asm")
+        self.git("commit", "-qm", "Stable assembly")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(check_cad.check(self.root, base), 0)
+        self.write("pixelboard.asm.5")
+        self.git("add", "pixelboard.asm.5")
+        self.git("commit", "-qm", "Numbered assembly")
+        output = io.StringIO()
+        with contextlib.redirect_stderr(output):
+            self.assertEqual(check_cad.check(self.root, base), 1)
+        self.assertIn("pixelboard.asm.5", output.getvalue())
+
     def test_independent_directories_names_and_uppercase(self):
         for name in ("a/gitter.prt.10", "b/gitter.prt.9", "a/ecke.PRT.2"):
             self.write(name, name.encode())
@@ -236,6 +282,8 @@ class CadTests(unittest.TestCase):
         self.write("new.prt.10")
         self.assertIn("old.prt.1", self.git("ls-files").stdout)
         self.assertEqual(self.git("check-ignore", "new.prt.10").stdout.strip(), "new.prt.10")
+        self.write("new.asm.10")
+        self.assertEqual(self.git("check-ignore", "new.asm.10").stdout.strip(), "new.asm.10")
 
     def seed_archived_part(self):
         self.init_git()

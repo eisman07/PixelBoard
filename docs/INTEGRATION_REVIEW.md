@@ -149,6 +149,18 @@ keine Änderung bestehender getrackter Dateien durch die Vorbereitung.
 
 ## Ausgeführte Prüfungen der ursprünglichen Branches
 
+## Ergänzung: lokale Baugruppe
+
+Auf Nutzerauftrag wird der neue lokale Stand vom 2026-10-20 nach GitHub
+übertragen. Die höchste vorhandene Baugruppenversion ist
+`Hardware/Pixelboard/pixelboard.asm.5`; feste Zieldatei ist `pixelboard.asm`
+im selben Verzeichnis. Die Quellen `.asm.1` bis `.asm.5` bleiben lokal
+erhalten und werden künftig ignoriert. Der CAD-Ablauf und die PR-Prüfung
+wurden dafür auf `.asm.N` erweitert. Dateivergleich und Testnachweise stehen
+in `TESTS.md`; eine fachliche Baugruppenprüfung in Creo wurde nicht ausgeführt.
+
+## Ausgeführte Prüfungen der ursprünglichen Branches (Fortsetzung)
+
 - **Bestanden:** Alle 19 vorhandenen CAD-Tests auf dem lokalen main-Stand.
 - **Bestanden:** Dateilisten, Merge-Basen, Versionsgruppen und Git-Blob-IDs
   aus den abgerufenen Branches verglichen.

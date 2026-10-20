@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the highest numeric Creo part revision to a stable, unnumbered name."""
+"""Copy the highest numeric Creo part/assembly revision to a stable name."""
 
 import argparse
 import filecmp
@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 
-PART_VERSION = re.compile(r"(.+\.prt)\.([0-9]+)\Z", re.IGNORECASE)
+CAD_VERSION = re.compile(r"(.+\.(?:prt|asm))\.([0-9]+)\Z", re.IGNORECASE)
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -49,7 +49,7 @@ def archived_sources(root):
     archived = set()
     for name in committed - changed:
         source = root / name
-        match = PART_VERSION.fullmatch(source.name)
+        match = CAD_VERSION.fullmatch(source.name)
         if match and source.with_name(match[1]).relative_to(root).as_posix() in committed:
             archived.add(source)
     return archived
@@ -68,7 +68,7 @@ def latest_parts(root, archived=()):
             if name != ".git" and not (Path(directory) / name).is_symlink()
         )
         for name in sorted(files):
-            match = PART_VERSION.fullmatch(name)
+            match = CAD_VERSION.fullmatch(name)
             if not match:
                 continue
             source = Path(directory) / name

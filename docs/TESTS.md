@@ -1,5 +1,13 @@
 # Tests
 
+## Creo-Baugruppen (2026-10-20)
+
+- **Ausgeführt und bestanden:** `python3 -m unittest discover -s scripts/tests -v`, 28 Tests auf macOS. Vier neue Tests prüfen `.asm.9` gegen `.asm.10`, `.ASM`, gezieltes Staging, echten Hook-Commit, Archivschutz sowie Ablehnung nummerierter/Annahme fester Baugruppen in der PR-Prüfung. Der vorhandene Ignore-Test prüft zusätzlich `.asm.N`.
+- **Ausgeführt und bestanden:** `pixelboard.asm` byteweise identisch mit der höchsten vorhandenen lokalen Quelle `pixelboard.asm.5`. SHA-256 und Änderungszeiten aller 39 nummerierten CAD-Originale unverändert; keine vorhandene getrackte CAD-Datei verändert. Ein weiterer Vorbereitungslauf schreibt das Baugruppenziel nicht neu.
+- **Nicht ausgeführt:** Öffnen der Baugruppe in Creo und Prüfung ihrer Bauteilreferenzen sowie lokale Tests unter Windows/Linux.
+
+Betroffene Anforderungen: CAD-001 bis CAD-008. Regeln: `CAD_WORKFLOW.md`.
+
 ## CAD-Integration und Archivschutz (2026-10-20)
 
 - **Ausgeführt und bestanden:** Alle 24 Tests mit `python3 -m unittest discover -s scripts/tests -v` auf macOS. Enthält die ursprünglichen 19 Tests sowie fünf neue Regressionstests.
