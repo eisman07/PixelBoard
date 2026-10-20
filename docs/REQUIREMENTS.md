@@ -32,6 +32,7 @@
 - **CAD-005:** Eine PR-Prüfung muss automatisierte CAD-Tests ausführen und neue bzw. geänderte nummerierte Dateien zurückweisen; unveränderte Altbestände bleiben erlaubt.
 - **CAD-006:** Die einmalige Hook-Einrichtung muss für macOS und Windows dokumentiert sein. Es erfolgen keine automatischen Pushes.
 - **CAD-007:** Ein ausdrücklich ausgewählter gemeinsamer `.prt`-Stand darf nicht durch unveränderte getrackte Altversionen zurückgesetzt werden. Bei einer bereits in `HEAD` enthaltenen festen Datei gelten unveränderte, in `HEAD` enthaltene nummerierte Dateien als Archiv. Neue oder bearbeitete Quellen bleiben zulässig. Hintergrund und Auswahl: `INTEGRATION_REVIEW.md`.
+- **CAD-008:** Beim Hochladen lokaler Creo-Baugruppen gelten CAD-001 bis CAD-007 entsprechend für `*.asm.N` und feste `.asm`-Namen. Nummerierte Baugruppen bleiben lokal, werden ignoriert und dürfen nicht neu in PRs aufgenommen werden.
 
 ## Quelle
 

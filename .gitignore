@@ -19,6 +19,7 @@ build/
 
 # Creo revisions remain local; already tracked revisions stay tracked.
 *.[pP][rR][tT].[0-9]*
+*.[aA][sS][mM].[0-9]*
 
 # Python tooling
 __pycache__/

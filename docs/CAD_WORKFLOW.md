@@ -9,6 +9,12 @@ höchste **numerische** Versionsnummer auf den festen Namen kopiert,
 beispielsweise `gitter.prt.10` nach `gitter.prt`. `.PRT` wird ebenfalls erkannt.
 Es werden ausschließlich Namen mit rein numerischem Suffix verarbeitet.
 
+Auch Creo-Baugruppen werden verarbeitet: `pixelboard.asm.5` wird zu
+`pixelboard.asm`. Für `.asm`/`.ASM` gelten dieselbe Versionsauswahl, derselbe
+Archivschutz, dasselbe gezielte Staging und dieselben PR-Prüfungen wie für
+`.prt`. Alle folgenden Regeln zu festen CAD-Dateien gelten für beide Typen.
+Nummerierte `.asm.N`-Originale werden ebenfalls von Git ignoriert.
+
 Ausnahme für bereits eingecheckte Altbestände: Ist auch die feste `.prt`
 bereits in `HEAD` enthalten, werden unveränderte, ebenfalls in `HEAD`
 enthaltene nummerierte Quellen von der Auswahl ausgeschlossen. Sie sind
@@ -136,7 +142,7 @@ der Hook ersetzt keine fachliche Modellprüfung.
 `.github/workflows/check-cad.yml` läuft auf Pull Requests mit ausschließlich
 lesendem Repository-Zugriff. Sie führt die automatisierten Tests aus und ruft
 `scripts/check_cad.py --base <Basis-Commit-SHA>` auf. Neue, umbenannte oder
-inhaltlich geänderte nummerierte Creo-Dateien im PR werden zurückgewiesen.
+inhaltlich geänderte nummerierte Creo-Dateien (`.prt.N` und `.asm.N`) im PR werden zurückgewiesen.
 Unveränderte getrackte Altversionen sind erlaubt. Die Action löscht oder
 committet nichts und pusht nicht.
 

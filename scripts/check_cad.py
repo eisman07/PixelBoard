@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 import subprocess
 import sys
 
-from prepare_cad import PART_VERSION, REPO_ROOT, git
+from prepare_cad import CAD_VERSION, REPO_ROOT, git
 
 
 def check(root, base):
@@ -18,10 +18,10 @@ def check(root, base):
     invalid = [
         path.decode("utf-8", errors="replace")
         for path in changed.split(b"\0") if path
-        if PART_VERSION.fullmatch(PurePosixPath(path.decode("utf-8", errors="replace")).name)
+        if CAD_VERSION.fullmatch(PurePosixPath(path.decode("utf-8", errors="replace")).name)
     ]
     if invalid:
-        print("Nummerierte Creo-Dateien im PR geaendert. Bitte feste .prt-Namen verwenden:", file=sys.stderr)
+        print("Nummerierte Creo-Dateien im PR geaendert. Bitte feste .prt/.asm-Namen verwenden:", file=sys.stderr)
         for path in invalid:
             print(f"  {path}", file=sys.stderr)
         return 1
