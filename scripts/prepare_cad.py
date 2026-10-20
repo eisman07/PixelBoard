@@ -23,7 +23,39 @@ def git(root, *args):
     return result.stdout
 
 
-def latest_parts(root):
+def archived_sources(root):
+    """Unchanged committed revisions beside a committed stable part are archives.
+
+    They must not undo a reviewed stable part after a pull. Locally modified
+    revisions and new, untracked revisions remain eligible sources.
+    """
+    if not (root / ".git").exists():
+        return set()
+    head = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "--verify", "--quiet", "HEAD"],
+        capture_output=True
+    )
+    if head.returncode == 1:  # Newly initialized repository without a commit.
+        return set()
+    head.check_returncode()
+    committed = {
+        os.fsdecode(path) for path in git(root, "ls-tree", "-r", "--name-only", "-z", "HEAD").split(b"\0")
+        if path
+    }
+    changed = {
+        os.fsdecode(path) for path in git(root, "diff", "--no-renames", "--name-only", "-z", "HEAD", "--").split(b"\0")
+        if path
+    }
+    archived = set()
+    for name in committed - changed:
+        source = root / name
+        match = PART_VERSION.fullmatch(source.name)
+        if match and source.with_name(match[1]).relative_to(root).as_posix() in committed:
+            archived.add(source)
+    return archived
+
+
+def latest_parts(root, archived=()):
     """Group by directory and basename; do not follow symlinks or enter .git."""
     latest = {}
 
@@ -40,6 +72,8 @@ def latest_parts(root):
             if not match:
                 continue
             source = Path(directory) / name
+            if source in archived:
+                continue
             if source.is_symlink() or not source.is_file():
                 raise ValueError(f"Keine regulaere CAD-Quelldatei: {source}")
             target = source.with_name(match[1])
@@ -78,9 +112,9 @@ def prepare(root, stage=False):
         raise ValueError(f"Verzeichnis fehlt: {root}")
     if stage:
         git(root, "rev-parse", "--show-toplevel")
-    parts = latest_parts(root)
+    parts = latest_parts(root, archived_sources(root))
     if not parts:
-        print("Keine nummerierten Creo-Dateien gefunden; nichts zu tun.")
+        print("Keine neuen/geaenderten Creo-Quellen gefunden; nichts zu tun.")
     staged = []
     for source, target in parts:
         if copy_if_changed(source, target):

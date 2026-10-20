@@ -1,5 +1,16 @@
 # Tests
 
+## CAD-Integration und Archivschutz (2026-10-20)
+
+- **Ausgeführt und bestanden:** Alle 24 Tests mit `python3 -m unittest discover -s scripts/tests -v` auf macOS. Enthält die ursprünglichen 19 Tests sowie fünf neue Regressionstests.
+- **Bestanden:** Unveränderte getrackte Quellen setzen einen ausgewählten festen Stand nicht zurück; neue lokale Versionen mit kleinerer Nummer als ein Archiv bleiben verarbeitbar; bearbeitete und gestagte alte Quellen bleiben zulässig.
+- **Bestanden:** Echter Software-Commit mit installiertem Hook lässt einen ausgewählten CAD-Stand trotz vorhandener archivierter Quelle unverändert.
+- **Ausgeführt und bestanden:** Zehn importierte feste CAD-Dateien byteweise mit den ausgewählten Dateien aus `noah:0306626` und `koray:fbed383` verglichen; `gitter.prt` byteweise unverändert gegenüber `main:442518f`.
+- **Ausgeführt und bestanden:** `python3 scripts/check_cad.py --base origin/main` auf dem Integrationscommit. Anschließend frischer temporärer Clone dieses Commits: `prepare_cad.py --stage` lässt Arbeitsbaum und Index vollständig unverändert.
+- **Nicht ausgeführt:** Fachliche Prüfung der Modelle in Creo und Tests der neuen Archivregel unter Windows/Linux. GitHub-PR-Prüfung steht beim Vorbereiten dieses Nachweises noch aus.
+
+Auswahl und Herkunft aller Bauteile: `INTEGRATION_REVIEW.md`. Betroffene Anforderungen: CAD-001 bis CAD-007.
+
 ## CAD-Workflow (2026-10-20)
 
 - **Ausgeführt und bestanden:** `python3 -m unittest discover -s scripts/tests -v` mit Python 3.14.4 und Git 2.45.1 auf macOS: 19 Tests in temporären Verzeichnissen/Git-Repositories.

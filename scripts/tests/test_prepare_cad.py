@@ -237,6 +237,54 @@ class CadTests(unittest.TestCase):
         self.assertIn("old.prt.1", self.git("ls-files").stdout)
         self.assertEqual(self.git("check-ignore", "new.prt.10").stdout.strip(), "new.prt.10")
 
+    def seed_archived_part(self):
+        self.init_git()
+        self.write("gitter.prt.18", b"archived")
+        self.write("gitter.prt", b"reviewed")
+        self.git("add", "gitter.prt.18", "gitter.prt")
+        self.git("commit", "-qm", "Reviewed part with legacy source")
+
+    def test_archived_revision_does_not_revert_reviewed_target(self):
+        self.seed_archived_part()
+        target = self.root / "gitter.prt"
+        before = target.stat().st_mtime_ns
+        self.prepare(stage=True)
+        self.assertEqual(target.read_bytes(), b"reviewed")
+        self.assertEqual(target.stat().st_mtime_ns, before)
+        self.assertEqual(self.git("diff", "--cached", "--name-only").stdout, "")
+        self.assertEqual((self.root / "gitter.prt.18").read_bytes(), b"archived")
+
+    def test_lower_new_local_revision_wins_over_unchanged_archive(self):
+        self.seed_archived_part()
+        self.write("gitter.prt.1", b"local edit after opening stable part")
+        self.prepare(stage=True)
+        self.assertEqual((self.root / "gitter.prt").read_bytes(), b"local edit after opening stable part")
+        self.assertEqual(self.git("diff", "--cached", "--name-only").stdout.strip(), "gitter.prt")
+
+    def test_modified_tracked_revision_remains_eligible(self):
+        self.seed_archived_part()
+        self.write("gitter.prt.18", b"edited legacy source")
+        self.prepare(stage=True)
+        self.assertEqual((self.root / "gitter.prt").read_bytes(), b"edited legacy source")
+        self.assertEqual(self.git("diff", "--cached", "--name-only").stdout.strip(), "gitter.prt")
+
+    def test_staged_revision_is_not_treated_as_unchanged_archive(self):
+        self.seed_archived_part()
+        self.write("gitter.prt.18", b"staged edit")
+        self.git("add", "gitter.prt.18")
+        self.prepare(stage=True)
+        self.assertEqual((self.root / "gitter.prt").read_bytes(), b"staged edit")
+
+    def test_hook_preserves_reviewed_part_on_unrelated_commit(self):
+        self.seed_archived_part()
+        self.install_hook()
+        self.write("intentional.txt")
+        self.git("add", "intentional.txt")
+        self.git("commit", "-qm", "Software-only commit")
+        self.assertEqual(self.git("show", "HEAD:gitter.prt").stdout, "reviewed")
+        names = self.git("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD").stdout.splitlines()
+        self.assertEqual(names, ["intentional.txt"])
+
     def test_pr_check_allows_unchanged_legacy_but_rejects_new_and_modified_revisions(self):
         self.init_git()
         self.write("old.prt.1")

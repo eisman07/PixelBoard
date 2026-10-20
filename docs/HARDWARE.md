@@ -5,6 +5,7 @@
 - `Hardware/Pixelboard/` enthält die versionierten CAD-Dateien `eckteil.prt.*` und `gitter.prt.*` sowie die vorhandene Protokolldatei `std.out`.
 - Alle vorhandenen Dateiversionen werden aufbewahrt.
 - Neue CAD-Stände werden unter festen `.prt`-Namen vorbereitet. Skript, Hook-Einrichtung und PR-Ablauf: `docs/CAD_WORKFLOW.md`. Bereits getrackte nummerierte Dateien bleiben erhalten.
+- Gemeinsame CAD-Auswahl vom 2026-10-20: Eckteil von Noah, bisheriges Gitter beibehalten, Korays T1/T2 zusätzlich. Quellen und weitere übernommene Bauteile: `docs/INTEGRATION_REVIEW.md`. Die CAD-Geometrie wurde nicht in Creo geprüft.
 
 ## Bestätigt
 
