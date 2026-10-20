@@ -106,7 +106,13 @@ Hook und einer expliziten Dateiliste erstellt. Die Vorbereitung wurde zuvor
 ausgeführt und die ausgewählten Dateien danach byteweise überprüft. Der
 lokale Hook bleibt für nachfolgende reguläre Commits aktiviert.
 
-### Noch vor dem Merge
+### Status der gemeinsamen Integration
+
+PR #2 wurde nach main gemergt (`fed7254`). Der lokale main wurde danach per
+Fast-forward abgeglichen. Die fachliche Prüfung in Creo wurde durch Codex
+nicht durchgeführt.
+
+### Ursprünglicher Ablauf vor dem Merge
 
 1. Den Integrations-PR auf GitHub prüfen, insbesondere grüne CAD-Prüfungen.
 2. Betroffene Modelle in Creo öffnen und die fachliche Eignung prüfen.
@@ -117,6 +123,29 @@ lokale Hook bleibt für nachfolgende reguläre Commits aktiviert.
    lokalen Hook gemäß `CAD_WORKFLOW.md` ein. Erforderliche PR-Prüfungen und
    Reviews können zusätzlich über Repository-Regeln abgesichert werden;
    deren aktuelle Einstellung wurde nicht geprüft.
+
+## Ergänzung: lokale Rahmen und Rückplatte
+
+Bestätigter Nutzerauftrag vom 2026-10-20: Die zuvor aus PR #2 ausgenommenen
+lokalen Rahmen- und Rückplatten-Dateien ebenfalls nach main übernehmen.
+Die festen Ziele liegen unter `Hardware/Pixelboard/`:
+
+| Fester Zielname | Lokale Originalquelle |
+| --- | --- |
+| `rahmen-kurz.prt` | `rahmen-kurz.prt.1` |
+| `rahmen-lang.prt` | `rahmen-lang.prt.2` (höher als vorhandene `.1`) |
+| `rueckplatte.prt` | `rueckplatte.prt.1` |
+
+Die Aufnahme erfolgt über `codex/cad-rahmen-rueckplatte` und einen eigenen
+Pull Request auf Basis von `main:fed7254`. Nummerierte Originale bleiben
+lokal und ignoriert. Keine vorhandenen CAD-Dateien werden gelöscht oder
+ersetzt; bestehende feste Bauteile aus PR #2 bleiben unverändert.
+
+**Ausgeführt und bestanden:** Vorbereitungsskript und byteweiser Vergleich
+aller drei festen Dateien mit den oben genannten neuesten Originalquellen.
+SHA-256 und Änderungszeiten aller 34 nummerierten CAD-Originale unverändert;
+keine Änderung bestehender getrackter Dateien durch die Vorbereitung.
+**Nicht ausgeführt:** Fachliche Prüfung der Geometrie in Creo.
 
 ## Ausgeführte Prüfungen der ursprünglichen Branches
 
