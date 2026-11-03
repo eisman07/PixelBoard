@@ -1,5 +1,12 @@
 # Tests
 
+## Baugruppe aus PR #6 (2026-11-03)
+
+- **Ausgeführt und bestanden:** `Hardware/Pixelboard/pixelboard.asm` byteweise identisch mit `origin/pr/6:pixelboard.asm` (SHA-256 `a8944516…`). Diff gegen main: nur diese Datei geändert.
+- **Ausgeführt und bestanden:** `python3 -m unittest discover -s scripts/tests`, 28 Tests auf macOS; `scripts/check_cad.py --base d32bfa3` auf einem Testcommit des Stands.
+- **Ausgeführt und bestanden:** Simulation von `prepare_cad.py` (Hook) auf Clemens' Rechner: Ziel bleibt unverändert, weil Noahs Stand lokal als `pixelboard.asm.6` abgelegt wurde (sonst hätte `pixelboard.asm.5` das Ziel überschrieben).
+- **Nicht ausgeführt:** Öffnen der Baugruppe in Creo und Prüfung ihrer Bauteilreferenzen.
+
 ## Creo-Baugruppen (2026-10-20)
 
 - **Ausgeführt und bestanden:** `python3 -m unittest discover -s scripts/tests -v`, 28 Tests auf macOS. Vier neue Tests prüfen `.asm.9` gegen `.asm.10`, `.ASM`, gezieltes Staging, echten Hook-Commit, Archivschutz sowie Ablehnung nummerierter/Annahme fester Baugruppen in der PR-Prüfung. Der vorhandene Ignore-Test prüft zusätzlich `.asm.N`.
