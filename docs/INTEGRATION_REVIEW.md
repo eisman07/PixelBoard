@@ -162,9 +162,10 @@ in `TESTS.md`; eine fachliche Baugruppenprüfung in Creo wurde nicht ausgeführt
 Noahs PR #6 (`2b74a1c`) legt eine neue `pixelboard.asm` im Repo-Root ab
 (`981313c`) und löscht im zweiten Commit u. a. `eckteil.prt`,
 `displayplatte.prt`, `baumann_eckteil.prt`, die CAD-Prüfung, den Hook und
-`CLAUDE.md`. Auf Nutzerauftrag wird nur die Baugruppe übernommen, als feste
-Datei `Hardware/Pixelboard/pixelboard.asm`. Die Löschungen werden nicht
-übernommen. Nachweise in `TESTS.md`.
+`CLAUDE.md`. Commit `0351b67` aktualisiert die Baugruppe im Root und in
+`Hardware/Pixelboard/` (zwei abweichende Dateien). Auf Nutzerauftrag gilt:
+alles liegt in `Hardware/Pixelboard/`; übernommen wird nur deren
+`pixelboard.asm`. Root-Kopie und Löschungen werden nicht übernommen. Nachweise in `TESTS.md`.
 
 ## Ausgeführte Prüfungen der ursprünglichen Branches
 

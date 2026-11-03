@@ -2,9 +2,9 @@
 
 ## Baugruppe aus PR #6 (2026-11-03)
 
-- **Ausgeführt und bestanden:** `Hardware/Pixelboard/pixelboard.asm` byteweise identisch mit `origin/pr/6:pixelboard.asm` (SHA-256 `a8944516…`). Diff gegen main: nur diese Datei geändert.
+- **Ausgeführt und bestanden:** `Hardware/Pixelboard/pixelboard.asm` byteweise identisch mit `origin/pr/6:Hardware/Pixelboard/pixelboard.asm` aus `0351b67` (SHA-256 `c2059feb…`). Diff gegen main: nur diese CAD-Datei geändert. Alle 10 enthaltenen Bauteilnamen als `.prt` in `Hardware/Pixelboard/` getrackt.
 - **Ausgeführt und bestanden:** `python3 -m unittest discover -s scripts/tests`, 28 Tests auf macOS; `scripts/check_cad.py --base d32bfa3` auf einem Testcommit des Stands.
-- **Ausgeführt und bestanden:** Simulation von `prepare_cad.py` (Hook) auf Clemens' Rechner: Ziel bleibt unverändert, weil Noahs Stand lokal als `pixelboard.asm.6` abgelegt wurde (sonst hätte `pixelboard.asm.5` das Ziel überschrieben).
+- **Ausgeführt und bestanden:** Simulation von `prepare_cad.py` (Hook) auf Clemens' Rechner: Ziel bleibt unverändert, weil Noahs Stand lokal als `pixelboard.asm.7` abgelegt wurde (sonst hätte eine ältere lokale Revision das Ziel überschrieben).
 - **Nicht ausgeführt:** Öffnen der Baugruppe in Creo und Prüfung ihrer Bauteilreferenzen.
 
 ## Creo-Baugruppen (2026-10-20)

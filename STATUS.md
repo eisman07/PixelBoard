@@ -35,7 +35,7 @@ Stand: 2026-11-03 (Details in `KANBAN.md` und `docs/`)
 
 ## Nächste Schritte
 
-0. Branch `noah-asm-integration` (lokal, uncommittet): nur Noahs `pixelboard.asm` nach `Hardware/Pixelboard/` übernommen, Doku angepasst (`docs/TESTS.md`). Offen: committen/pushen/PR nach Auftrag, PR #5 und #6 schließen, Baugruppe in Creo öffnen.
+0. PR #7 (`noah-asm-integration`): Noahs neueste `Hardware/Pixelboard/pixelboard.asm` aus `0351b67` (10 Bauteile); Root-Kopie und Löschungen aus #6 nicht übernommen. Offen: Baugruppe in Creo öffnen.
 
 1. Tatsächlichen Stand von NET-01, TIME-01, WEATHER-01/02 und CLOUD-01 klären und in `KANBAN.md` nachtragen.
 2. Fehlende Standalone-Tests (WLAN, NTP, Wetter, Sheets) vor der Integration am 13.10.2026 erledigen.
