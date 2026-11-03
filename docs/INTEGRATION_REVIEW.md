@@ -157,6 +157,16 @@ erhalten und werden künftig ignoriert. Der CAD-Ablauf und die PR-Prüfung
 wurden dafür auf `.asm.N` erweitert. Dateivergleich und Testnachweise stehen
 in `TESTS.md`; eine fachliche Baugruppenprüfung in Creo wurde nicht ausgeführt.
 
+## Ergänzung: Baugruppe aus PR #6 (2026-11-03)
+
+Noahs PR #6 (`2b74a1c`) legt eine neue `pixelboard.asm` im Repo-Root ab
+(`981313c`) und löscht im zweiten Commit u. a. `eckteil.prt`,
+`displayplatte.prt`, `baumann_eckteil.prt`, die CAD-Prüfung, den Hook und
+`CLAUDE.md`. Commit `0351b67` aktualisiert die Baugruppe im Root und in
+`Hardware/Pixelboard/` (zwei abweichende Dateien). Auf Nutzerauftrag gilt:
+alles liegt in `Hardware/Pixelboard/`; übernommen wird nur deren
+`pixelboard.asm`. Root-Kopie und Löschungen werden nicht übernommen. Nachweise in `TESTS.md`.
+
 ## Ausgeführte Prüfungen der ursprünglichen Branches
 
 - **Bestanden:** Alle 19 vorhandenen CAD-Tests auf dem lokalen main-Stand.

@@ -7,7 +7,7 @@
 - Neue CAD-Stände werden unter festen `.prt`-Namen vorbereitet. Skript, Hook-Einrichtung und PR-Ablauf: `docs/CAD_WORKFLOW.md`. Bereits getrackte nummerierte Dateien bleiben erhalten.
 - Gemeinsame CAD-Auswahl vom 2026-10-20: Eckteil von Noah, bisheriges Gitter beibehalten, Korays T1/T2 zusätzlich. Quellen und weitere übernommene Bauteile: `docs/INTEGRATION_REVIEW.md`. Die CAD-Geometrie wurde nicht in Creo geprüft.
 - Zusätzlich auf Nutzerauftrag: `rahmen-kurz.prt`, `rahmen-lang.prt` und `rueckplatte.prt` aus den höchsten lokalen Creo-Versionen; Herkunft und Prüfungen ebenfalls in `docs/INTEGRATION_REVIEW.md`.
-- Baugruppe: `Hardware/Pixelboard/pixelboard.asm`, vorbereitet aus der höchsten lokalen Version `pixelboard.asm.5` (2026-10-20). Nummerierte Baugruppen bleiben lokal erhalten. Die Baugruppe wurde durch Codex nicht in Creo geöffnet oder auf vollständige Bauteilreferenzen geprüft.
+- Baugruppe: `Hardware/Pixelboard/pixelboard.asm`, seit 2026-11-03 Noahs Stand aus PR #6 (`0351b67`, Datei `Hardware/Pixelboard/pixelboard.asm`). Nur diese Baugruppe übernommen; die abweichende Kopie im Repo-Root und die Löschungen aus `2b74a1c` nicht. Laut enthaltenen Namen referenziert sie 10 Bauteile (`eckteil`, `gitter`, `rahmen-kurz`, `rahmen-lang`, `rueckplatte`, `seitenplatte-1/-2`, `stirnplatte_01/_02`, `waermeleitplatte`), alle in `Hardware/Pixelboard/` vorhanden. Nummerierte Baugruppen bleiben lokal erhalten. Nicht in Creo geöffnet oder auf vollständige Bauteilreferenzen geprüft.
 
 ## Bestätigt
 
