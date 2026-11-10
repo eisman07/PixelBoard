@@ -1,6 +1,6 @@
 # PixelBoard Kanban
 
-Stand: 10.11.2026 (Clemens: NET-01, TIME-01, WEATHER-01/02 erledigt). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
+Stand: 10.11.2026 (Clemens: NET-01/02, TIME-01, WEATHER-01–04 erledigt). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
 
 ## Team
 
@@ -57,13 +57,13 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), erstes X
 | LED-07 | DisplayTask | Noah | 13.10.2026 | LED-04 | TODO |
 | NET-01 | WLAN Standalone-Test | Clemens | 02.10.2026 | – | DONE (2026-11-10) |
 | TIME-01 | NTP Standalone-Test | Clemens | 02.10.2026 | NET-01 | DONE (2026-11-10) |
-| NET-02 | WLAN-Reconnect | Clemens | 06.10.2026 | NET-01 | TODO |
+| NET-02 | WLAN-Reconnect | Clemens | 06.10.2026 | NET-01 | DONE (2026-11-10) |
 | WEATHER-01 | Wetter-API festlegen | Clemens | 06.10.2026 | – | DONE (2026-11-10) |
 | WEATHER-02 | Wetter Standalone-Test | Clemens | 06.10.2026 | NET-01, WEATHER-01 | DONE (2026-11-10) |
 | CLOUD-01 | Google-Sheets-Anbindung testen | Clemens | 06.10.2026 | NET-01 | TODO |
-| WEATHER-03 | Wetterdaten sauber parsen | Clemens | 09.10.2026 | WEATHER-02 | TODO |
+| WEATHER-03 | Wetterdaten sauber parsen | Clemens | 09.10.2026 | WEATHER-02 | DONE (2026-11-10) |
 | TIME-02 | TimeTask | Clemens | 13.10.2026 | TIME-01, NET-02 | TODO |
-| WEATHER-04 | WeatherTask | Clemens | 13.10.2026 | WEATHER-03, NET-02 | TODO |
+| WEATHER-04 | WeatherTask | Clemens | 13.10.2026 | WEATHER-03, NET-02 | DONE (2026-11-10) |
 | SENSOR-01 | DHT22 Datenpin bestätigen | Koray | 02.10.2026 | – | TODO |
 | SENSOR-02 | DHT22 Standalone-Test | Koray | 02.10.2026 | SENSOR-01 | TODO |
 | JOY-01 | Joystick auf echter Hardware testen | Koray | 02.10.2026 | – | TODO |
@@ -243,7 +243,7 @@ Die aktuelle Uhrzeit über einen NTP-Server abrufen, inklusive Zeitzone und Somm
 **Verantwortlich:** Clemens  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** NET-01  
-**Status:** TODO
+**Status:** DONE – `Software/WLAN_Reconnect/`, Host-Test `Software/tests/test_wlanreconnect.cpp`, auf ESP32 getestet (2026-11-10)
 
 #### Beschreibung
 
@@ -306,7 +306,7 @@ Zunächst Testdaten vom ESP32 in eine Google-Tabelle übertragen. Das ist eine H
 **Verantwortlich:** Clemens  
 **Deadline:** 09.10.2026  
 **Abhängigkeiten:** WEATHER-02  
-**Status:** TODO
+**Status:** DONE – `Software/Weather_Test/WetterParser.h`, Host-Test `Software/tests/test_wetterparser.cpp` (2026-11-10)
 
 #### Beschreibung
 
@@ -338,7 +338,7 @@ Die Uhrzeit in einen FreeRTOS-Task integrieren. Die Anzeige erfolgt über Noahs 
 **Verantwortlich:** Clemens  
 **Deadline:** 13.10.2026  
 **Abhängigkeiten:** WEATHER-03, NET-02  
-**Status:** TODO
+**Status:** DONE – `Software/WeatherTask/`, auf ESP32 getestet (2026-11-10, `docs/TESTS.md`). Board auf CPU 160 MHz stellen (`docs/HARDWARE.md`)
 
 #### Beschreibung
 
@@ -596,3 +596,6 @@ Das Gesamtsystem auf echter Hardware testen: Uhr, Wetter, Sensor, Google Sheets,
 | TIME-01: NTP-Uhrzeit mit CET/CEST auf ESP32 bestanden (10.11.2026) | `Software/NTP_Test/`, `docs/TESTS.md` |
 | WEATHER-01: Wetter-API Open-Meteo festgelegt (10.11.2026) | `docs/WEATHER_API.md` |
 | WEATHER-02: Außentemperatur vom ESP32 abgerufen (10.11.2026) | `Software/Weather_Test/`, `docs/TESTS.md` |
+| WEATHER-03: Robuster Wetter-Parser, 24 Host-Tests bestanden (10.11.2026) | `Software/Weather_Test/WetterParser.h`, `Software/tests/test_wetterparser.cpp` |
+| NET-02: Nicht blockierender WLAN-Reconnect mit wachsender Wartezeit, 17 Host-Tests + Hardwaretest (10.11.2026) | `Software/WLAN_Reconnect/`, `docs/TESTS.md` |
+| WEATHER-04: WeatherTask (FreeRTOS) mit Mutex-geschützten Wetterdaten, Ausfall blockiert Anzeige nicht (10.11.2026) | `Software/WeatherTask/`, `docs/TESTS.md` |

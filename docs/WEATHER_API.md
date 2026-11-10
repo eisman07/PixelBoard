@@ -46,4 +46,5 @@ Beispielantwort (abgerufen 2026-11-10 mit `curl`):
 ## Umsetzung
 
 - WEATHER-02 (Standalone-Test): `Software/Weather_Test/Weather_Test.ino`.
-- WEATHER-03 (robustes Parsen): offen. Für sauberes JSON-Parsen ist z. B. die Library ArduinoJson denkbar (`TODO`, noch nicht installiert).
+- WEATHER-03 (robustes Parsen): `Software/Weather_Test/WetterParser.h`, bewusst ohne ArduinoJson (keine zusätzliche Library nötig, auf dem Mac testbar). Fehlercodes: `LEER`, `API_FEHLER`, `KEIN_CURRENT`, `KEINE_TEMPERATUR`, `KEINE_ZAHL`, `UNPLAUSIBEL`.
+- WEATHER-04 (WeatherTask): `Software/WeatherTask/` – periodischer Abruf in eigenem FreeRTOS-Task, Daten per Mutex für andere Tasks (Beschreibung in `docs/ARCHITECTURE.md`).

@@ -1,5 +1,24 @@
 # Tests
 
+## WEATHER-04 WeatherTask (2026-11-10)
+
+- **Ausgeführt und bestanden:** `Software/WeatherTask/` kompiliert ohne Warnungen (`esp32:esp32:esp32:CPUFreq=160`, 1038612 Bytes = 79 % Flash). `cmp` der kopierten Header gegen `Software/WLAN_Reconnect/WlanReconnect.h` und `Software/Weather_Test/WetterParser.h`: identisch.
+- **Ausgeführt, fehlgeschlagen → behoben (Lauf 1, 240 MHz):** (a) AnzeigeTask lief nur alle 3 s statt 1 s, laufende Nummer ohne Lücken → Task wirklich zu langsam, Ursache siehe `docs/HARDWARE.md` (CPU real 80 MHz bei Einstellung 240 MHz). (b) Ein Abruf hing ca. 2 min, als der Hotspot wegfiel; Ursache: TLS-Handshake-Timeout im Core 3.3.8 standardmäßig 120 s (`NetworkClientSecure.cpp`). Behoben mit `setHandshakeTimeout(10)`. Auch in Lauf 1 lief die Anzeige während des hängenden Abrufs weiter.
+- **Ausgeführt und bestanden (Lauf 2/3, 160 MHz, Mac-Zeitstempel je Zeile):** Anzeige exakt jede Sekunde (202 Zeilen, laufende Nummer lückenlos); periodischer Abruf im 60-s-Takt (Abrufe bei 305 s und 366 s Laufzeit); Hotspot aus → WLAN-Verlust bei ca. 111 s erkannt, Abruf meldet sofort „kein WLAN“ und versucht es alle 20 s, WLAN-Wartezeiten 2/4/8/16/30 s auf Hardware beobachtet; Hotspot an → wieder verbunden, neuer Wert 11,2 °C nach ca. 85 s Ausfall. Alter Wert blieb während des Ausfalls in der Anzeige (mit wachsendem Alter).
+- **Nicht ausgeführt:** Ausfall genau während eines laufenden HTTPS-Abrufs mit dem neuen 10-s-Handshake-Timeout (in Lauf 3 war der Verlust vor dem Abruf schon erkannt). Abrufintervall im Test 60 s statt der für den Endstand vorgesehenen 15 min.
+
+## NET-02 WLAN-Reconnect (2026-11-10)
+
+- **Ausgeführt und bestanden:** Host-Test `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../WLAN_Reconnect test_wlanreconnect.cpp -o test_wlanreconnect && ./test_wlanreconnect` → „Alle 17 Tests bestanden“. Abgedeckt: Start ohne Netz, Verlust → sofortiger Versuch, Timeout 10 s, Wartezeiten 2/4/8/16/30/30 s, Rücksetzen nach Erfolg, Rückkehr während Wartezeit, `millis()`-Überlauf.
+- **Ausgeführt und bestanden:** `Software/WLAN_Reconnect/` kompiliert ohne Warnungen (889416 Bytes = 67 % Flash), auf ESP32 mit Handy-Hotspot, 4-min-Mitschnitt. Zwei Unterbrechungen (Hotspot aus/an): Verlust bei 18,4 s bzw. 125,5 s erkannt, erster Versuch nach 10 s abgebrochen (Status 1), zweiter Versuch nach 2 s Pause erfolgreich – wieder verbunden nach 15,9 s bzw. 15,6 s (gleiche IP). Herzschlag lief durchgehend alle 2 s mit ca. 460 000–485 000 loop-Durchläufen je Intervall, auch ohne WLAN → kein blockierender Code.
+- **Nicht auf Hardware beobachtet:** Wartezeiten > 2 s (Unterbrechungen waren kürzer; nur im Host-Test geprüft). Danach nur Reihenfolge der seriellen Meldungen geändert („Verbindung verloren!“ vor „Versuch …“), neu kompiliert und hochgeladen, nicht erneut mitgeschnitten.
+
+## WEATHER-03 Robustes Parsen (2026-11-10)
+
+- **Ausgeführt und bestanden:** Host-Test `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../Weather_Test test_wetterparser.cpp -o test_wetterparser && ./test_wetterparser` → „Alle 24 Tests bestanden“, ohne Compiler-Warnungen. Abgedeckt: echte Antwort, negative/ganze Zahlen, Leerzeichen, `nullptr`/leer, HTML statt JSON, API-Fehler `{"error":true}`, fehlendes/abgeschnittenes `current`, Temperatur nur in `current_units`/anderem Objekt, `null`/Text/Zahl mit Müll, unplausible Werte (999, −273,15, 1e999). Bei Fehlern bleibt der Ausgabewert unverändert.
+- **Ausgeführt und bestanden:** `Software/Weather_Test/` mit `WetterParser.h` kompiliert ohne Warnungen (1038920 Bytes = 79 % Flash), auf ESP32: „Aussentemperatur: 11.8 °C“.
+- **Nicht ausgeführt:** Fehlerfälle auf dem ESP32 selbst (nur im Host-Test geprüft).
+
 ## WEATHER-01/02 Wetter-API und Standalone-Test (2026-11-10)
 
 - **Ausgeführt und bestanden:** `curl` auf den Open-Meteo-Endpoint (siehe `docs/WEATHER_API.md`) vom Mac: JSON mit `current.temperature_2m` = 12.0 °C; HTTP-Variante liefert ebenfalls Status 200.

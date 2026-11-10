@@ -9,6 +9,7 @@
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include "secrets.h"
+#include "WetterParser.h"  // WEATHER-03: robustes Auslesen, Host-Test in Software/tests/
 
 // Standort: VERMUTUNG Innsbruck, im Team noch nicht festgelegt (siehe docs/WEATHER_API.md).
 const char *WETTER_URL =
@@ -36,20 +37,6 @@ bool wlanVerbinden() {
   }
   Serial.print("WLAN verbunden, IP ");
   Serial.println(WiFi.localIP());
-  return true;
-}
-
-// Einfaches Auslesen ohne JSON-Library: Der Schluessel "temperature_2m" kommt zweimal vor
-// (Einheit in "current_units", Zahl in "current"), daher zuerst "current":{ suchen.
-// Robustes Parsen ist Aufgabe von WEATHER-03.
-bool temperaturAuslesen(const String &json, float &temperatur) {
-  int block = json.indexOf("\"current\":{");
-  if (block < 0) return false;
-  const char *schluessel = "\"temperature_2m\":";
-  int pos = json.indexOf(schluessel, block);
-  if (pos < 0) return false;
-  pos += strlen(schluessel);
-  temperatur = json.substring(pos).toFloat();  // liest bis zum Komma bzw. '}'
   return true;
 }
 
@@ -86,10 +73,12 @@ void wetterAbrufen() {
   Serial.println(antwort);
 
   float temperatur;
-  if (temperaturAuslesen(antwort, temperatur)) {
+  WetterParser::Ergebnis ergebnis = WetterParser::temperaturAuslesen(antwort.c_str(), temperatur);
+  if (ergebnis == WetterParser::Ergebnis::OK) {
     Serial.printf("Aussentemperatur: %.1f °C\n", temperatur);
   } else {
-    Serial.println("FEHLER: temperature_2m nicht in der Antwort gefunden");
+    // Kein Absturz und kein erfundener Wert: Fehler melden, beim naechsten Intervall neu versuchen.
+    Serial.printf("FEHLER beim Auslesen: %s\n", WetterParser::text(ergebnis));
   }
 }
 

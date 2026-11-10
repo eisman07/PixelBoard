@@ -47,7 +47,23 @@ Das Testprogramm erzeugt einen `Joystick` für GPIO 14, 34 und 35. Tasterereigni
 Drei eigenständige Sketches, jeweils ohne eigenen FreeRTOS-Task (laut Tickets), mit lokaler, per `.gitignore` ausgeschlossener `secrets.h` (WLAN-SSID/Passwort; Vorlage `secrets.example.h`). Jeder Sketch-Ordner braucht eine eigene `secrets.h`, weil die Arduino-Toolchain nur den Sketch-Ordner kompiliert.
 
 - `Software/WLAN_Test/`: `WiFi.mode(WIFI_STA)`, Netz-Scan, Verbindungsversuch mit 15-s-Timeout, Statustext für `wl_status_t`; im `loop()` alle 5 s Status, bei Trennung einfacher Neuversuch (echtes Reconnect = NET-02).
+- `Software/WLAN_Reconnect/` (NET-02): Zustandsautomat `WlanReconnect.h` ohne Arduino-Abhängigkeit (GETRENNT → VERBINDET → VERBUNDEN; bei Fehlschlag WARTET). `aktualisiere(verbunden, millis())` kehrt sofort zurück und liefert nur eine Aktion (`VERBINDEN`/`ABBRECHEN`), die der Sketch mit `WiFi.begin()`/`WiFi.disconnect()` ausführt. Versuch-Timeout 10 s, Wartezeit 2 s verdoppelt bis max. 30 s, nach Erfolg zurückgesetzt. Eingebautes `setAutoReconnect` ist aus, damit nur diese Logik verbindet. Vorlage für TimeTask/WeatherTask.
 - `Software/NTP_Test/`: `configTzTime()` mit POSIX-Zeitzone `CET-1CEST,M3.5.0,M10.5.0/3` und zwei NTP-Servern; `getLocalTime()` mit 30-s-Timeout erkennt fehlende Synchronisation; Ausgabe jede Sekunde.
-- `Software/Weather_Test/`: HTTPS-GET (`WiFiClientSecure` + `HTTPClient`, ohne Zertifikatsprüfung) an Open-Meteo (`docs/WEATHER_API.md`); Temperatur per Textsuche im Objekt `current` ausgelesen (ohne JSON-Library, robustes Parsen = WEATHER-03); Abfrage beim Start und danach alle 60 s.
+- `Software/Weather_Test/`: HTTPS-GET (`WiFiClientSecure` + `HTTPClient`, ohne Zertifikatsprüfung) an Open-Meteo (`docs/WEATHER_API.md`); Temperatur über `WetterParser.h` ausgelesen (WEATHER-03: ohne Arduino-Abhängigkeit und ohne JSON-Library; sucht `temperature_2m` nur innerhalb des Objekts `current`, prüft Zahl mit `strtof` und Plausibilität −60…60 °C, liefert bei jedem Fehler einen `Ergebnis`-Code statt eines Werts); Abfrage beim Start und danach alle 60 s.
 
 Für die spätere Integration (TIME-02, WEATHER-04) werden diese Teile in TimeTask und WeatherTask überführt.
+
+## WeatherTask (WEATHER-04)
+
+`Software/WeatherTask/WeatherTask.ino` – erster Sketch mit mehreren FreeRTOS-Tasks im Netzwerkbereich:
+
+| Task | Priorität | Stack | Aufgabe |
+|---|---|---|---|
+| `WlanTask` | 1 | 4096 | ruft alle 100 ms `WlanReconnect::aktualisiere()` auf; einziger Task, der `WiFi.begin()`/`disconnect()` aufruft |
+| `WeatherTask` | 1 | 8192 (TLS) | HTTPS-Abruf, Auswertung mit `WetterParser`; danach `vTaskDelay` (Test: 60 s, Endstand: 15 min; nach Fehler 20 s) |
+| `AnzeigeTask` | 2 | 4096 | Platzhalter für DisplayTask: liest jede Sekunde die Wetterdaten (`vTaskDelayUntil`) |
+
+- Gemeinsame Daten: `struct WetterDaten` (gültig, Temperatur, Zeitpunkt, Erfolge/Fehler, letzter Fehlergrund), geschützt durch einen FreeRTOS-Mutex. Leser bekommen eine Kopie (`wetterLesen()`), der Mutex wird nur kurz gehalten. Bei Fehlern bleibt der letzte gültige Wert erhalten, das Alter ist aus `zeitpunktMs` ablesbar.
+- Ein Abruf blockiert nur den WeatherTask, höchstens ca. 10 s (HTTP-Connect-, Lese- und TLS-Handshake-Timeout je 10 s; Handshake-Standard des Cores wären 120 s).
+- `WlanReconnect.h` und `WetterParser.h` liegen als Kopie im Sketch-Ordner (Arduino kompiliert nur den Sketch-Ordner). Gleichheit mit den Originalen per `cmp` prüfen.
+- Für INT-02: Intervall auf 15 min setzen, AnzeigeTask durch Noahs DisplayTask ersetzen, `wetterLesen()` als Schnittstelle verwenden.
