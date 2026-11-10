@@ -1,24 +1,32 @@
 #include "LedDisplay.h"
 #include "LedMatrix.h"
+#include "LedScroller.h"
 #include "LedText.h"
 
+// Auf true lassen, solange nur ein Panel angeschlossen ist. Fuer die
+// vollstaendige 32x16-Matrix auf false setzen und beide Panels verbinden.
+static const bool EINZELPANEL_TEST = false;
+static const char LAUFTEXT[] = "PIXELBOARD";
+static const unsigned long SCHRITT_INTERVALL_MS = 100;
+static LedScroller::Laufschrift lauftext;
+
 void setup() {
-  // Einzelpanel-Test: ein 8x32-Panel mit DIN an GPIO 25.
-  LedDisplay::beginSinglePanel();
-  LedDisplay::clear();
+  const int displayHoehe = EINZELPANEL_TEST ? LedMatrix::PANEL_HOEHE : LedMatrix::HOEHE;
+  const int textY = (displayHoehe - LedText::ZEICHEN_HOEHE) / 2;
 
-  const char *text = "PIXEL";
-  const int textBreite = 5 * LedText::ZEICHEN_BREITE + 4 * LedText::ZEICHEN_ABSTAND;
-  const int x = (LedMatrix::BREITE - textBreite) / 2;
-  const int y = (LedMatrix::PANEL_HOEHE - LedText::ZEICHEN_HOEHE) / 2;
+  if (EINZELPANEL_TEST) {
+    LedDisplay::beginSinglePanel();
+  } else {
+    LedDisplay::begin();
+  }
 
-  LedText::zeichneText(x, y, text, [](int px, int py, bool an) {
-    LedDisplay::setPixel(px, py, an ? CRGB::White : CRGB::Black);
-  });
-
-  LedDisplay::show();
+  lauftext.starte(LAUFTEXT, displayHoehe, textY, SCHRITT_INTERVALL_MS);
 }
 
 void loop() {
-  delay(1000);
+  const bool neuerFrame = lauftext.aktualisiere(millis(), [](int x, int y, bool an) {
+    LedDisplay::setPixel(x, y, an ? CRGB::White : CRGB::Black);
+  });
+  if (neuerFrame) LedDisplay::show();
+  delay(1);
 }

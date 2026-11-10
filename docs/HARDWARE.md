@@ -44,7 +44,8 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 ### LED-Anzeigetest (2026-11-10)
 
 - **Bestätigt:** Ein einzelnes 8×32-Panel zeigte den Text „PIXEL“ mit `Software/LedMatrix/LedMatrix.ino`; Dateneingang an GPIO 25. Der Nutzer bestätigte die Anzeige nach erfolgreichem Upload.
-- **Noch nicht geprüft:** Zweites Panel an GPIO 26, Panelübergang und vollständige 32×16-Matrix. Die genaue Versorgung und die Farbreihenfolge bleiben UNKNOWN.
+- **Bestätigt laut Nutzer (2026-11-10):** Die Laufschrift „PIXELBOARD“ wird mit beiden separat angeschlossenen Panels angezeigt; oberes Panel an GPIO 25, unteres Panel an GPIO 26. Der Test belegt die Ausgabe über beide Kanäle.
+- **Noch nicht vollständig geprüft:** Einzelne Eckpixel, Panelübergang und exakte Lage/Orientierung von LED 0. Die genaue Versorgung und die Farbreihenfolge bleiben UNKNOWN.
 
 ## Unbekannt
 

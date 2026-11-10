@@ -33,7 +33,7 @@ Zusätzliche Regeln:
 
 ## Aktueller Stand
 
-Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), erstes XY→LED-Mapping mit bestandenem Host-Test, FastLED-Adapter, zentrale `setPixel`-Schnittstelle und 3×5-Schrift sind vorhanden. Die Arduino-Demo „PIXEL“ wurde am 10.11.2026 auf einem einzelnen 8×32-Panel an GPIO 25 erfolgreich angezeigt. Offen bleiben die Hardwareprüfung des zweiten Panels und der gesamten 32×16-Geometrie, die Lage von LED 0 soweit nicht durch den Einzelpaneltest abgedeckt, und der DHT22-Datenpin. Außerdem fehlen weiterhin Netzwerk, Sensor, Cloud und Snake.
+Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED-Mapping mit bestandenem Host-Test, FastLED-Adapter, zentrale `setPixel`-Schnittstelle, 3×5-Schrift und nicht-blockierende Laufschrift sind vorhanden. Der Nutzer bestätigte am 10.11.2026 die Laufschrift „PIXELBOARD“ auf beiden separat an GPIO 25 und GPIO 26 angeschlossenen 8×32-Panels. Offen bleiben die vollständige Prüfung der 32×16-Geometrie und der Lage von LED 0 sowie der DHT22-Datenpin. Außerdem fehlen weiterhin Netzwerk, Sensor, Cloud und Snake.
 
 ### Phasen
 
@@ -50,10 +50,10 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), erstes X
 |---|---|---|---|---|---|
 | LED-01 | Physische LED-Matrix verifizieren | Noah | 02.10.2026 | – | TODO |
 | LED-02 | XY-Mapping auf Hardware verifizieren | Noah | 02.10.2026 | LED-01 | TODO |
-| LED-03 | FastLED integrieren | Noah | 06.10.2026 | LED-02 | In Bearbeitung – Einzelpanel an GPIO 25 erfolgreich getestet; zweites Panel noch offen |
+| LED-03 | FastLED integrieren | Noah | 06.10.2026 | LED-02 | Erledigt – Laufschrift auf beiden Panels an GPIO 25/26 laut Nutzer erfolgreich getestet |
 | LED-04 | setPixel implementieren | Noah | 06.10.2026 | LED-03 | Erledigt – zentrale Schnittstelle implementiert und beim Einzelpaneltest verwendet |
 | LED-05 | Kleine Schrift darstellen | Noah | 09.10.2026 | LED-04 | Erledigt – 3×5-Schrift getestet und „PIXEL“ auf einem Panel angezeigt |
-| LED-06 | Laufschrift | Noah | 09.10.2026 | LED-05 | TODO |
+| LED-06 | Laufschrift | Noah | 09.10.2026 | LED-05 | Erledigt – einstellbare Laufschrift auf beiden Panels laut Nutzer erfolgreich getestet; Host-Tests bestanden |
 | LED-07 | DisplayTask | Noah | 13.10.2026 | LED-04 | TODO |
 | NET-01 | WLAN Standalone-Test | Clemens | 02.10.2026 | – | TODO |
 | TIME-01 | NTP Standalone-Test | Clemens | 02.10.2026 | NET-01 | TODO |

@@ -1,5 +1,13 @@
 # Tests
 
+## Laufschrift (2026-11-10)
+
+- **Ausgeführt und bestanden:** Host-Test `g++ -std=c++11 -Wall -Wextra -Wpedantic -I../LedMatrix test_ledscroller.cpp -o /tmp/pixelboard_test_ledscroller && /tmp/pixelboard_test_ledscroller` im Verzeichnis `Software/tests`. Prüft Start/Stop, Eintritt am Rand, Pixelintervall, Weiterscrollen und ungültige Eingaben.
+- **Ausgeführt und bestanden:** Regressionstests `test_ledtext.cpp` und `test_ledmatrix.cpp` mit denselben Compileroptionen.
+- **Ausgeführt und bestanden:** Arduino-IDE-Build für ESP32 Dev Module; die Laufschrift wurde auf den ESP32 geladen.
+- **Bestanden laut Nutzer:** „PIXELBOARD“ läuft auf beiden separat angeschlossenen 8×32-Panels (GPIO 25 und GPIO 26).
+- **Noch nicht ausgeführt:** Systematischer Test der Matrixecken, des Panelübergangs und der physischen LED-Orientierung.
+
 ## LED-Schrift (2026-11-10)
 
 - **Ausgeführt und bestanden:** Host-Test `g++ -std=c++11 -Wall -Wextra -Wpedantic -I../LedMatrix test_ledtext.cpp -o /tmp/pixelboard_test_ledtext && /tmp/pixelboard_test_ledtext` im Verzeichnis `Software/tests`. Prüft das 3×5-Muster für `A`, Kleinbuchstaben-Umwandlung, Ziffern, Textposition, leeren/null Text und Ausgabe über `LedMatrix::xyZuIndex()`.
