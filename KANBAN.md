@@ -1,6 +1,6 @@
 # PixelBoard Kanban
 
-Stand: 29.09.2026. Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
+Stand: 10.11.2026 (Clemens: NET-01, TIME-01, WEATHER-01/02 erledigt). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
 
 ## Team
 
@@ -58,8 +58,8 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), erstes X
 | NET-01 | WLAN Standalone-Test | Clemens | 02.10.2026 | – | DONE (2026-11-10) |
 | TIME-01 | NTP Standalone-Test | Clemens | 02.10.2026 | NET-01 | DONE (2026-11-10) |
 | NET-02 | WLAN-Reconnect | Clemens | 06.10.2026 | NET-01 | TODO |
-| WEATHER-01 | Wetter-API festlegen | Clemens | 06.10.2026 | – | TODO |
-| WEATHER-02 | Wetter Standalone-Test | Clemens | 06.10.2026 | NET-01, WEATHER-01 | TODO |
+| WEATHER-01 | Wetter-API festlegen | Clemens | 06.10.2026 | – | DONE (2026-11-10) |
+| WEATHER-02 | Wetter Standalone-Test | Clemens | 06.10.2026 | NET-01, WEATHER-01 | DONE (2026-11-10) |
 | CLOUD-01 | Google-Sheets-Anbindung testen | Clemens | 06.10.2026 | NET-01 | TODO |
 | WEATHER-03 | Wetterdaten sauber parsen | Clemens | 09.10.2026 | WEATHER-02 | TODO |
 | TIME-02 | TimeTask | Clemens | 13.10.2026 | TIME-01, NET-02 | TODO |
@@ -259,7 +259,7 @@ Einen Verbindungsverlust erkennen und sinnvoll darauf reagieren.
 **Verantwortlich:** Clemens  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** Keine  
-**Status:** TODO
+**Status:** DONE – Open-Meteo, dokumentiert in `docs/WEATHER_API.md` (2026-11-10)
 
 #### Beschreibung
 
@@ -274,7 +274,7 @@ Eine geeignete Wetter-API auswählen, die mindestens die Außentemperatur liefer
 **Verantwortlich:** Clemens  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** NET-01, WEATHER-01  
-**Status:** TODO
+**Status:** DONE – `Software/Weather_Test/`, auf ESP32 getestet (2026-11-10, `docs/TESTS.md`)
 
 #### Beschreibung
 
@@ -592,3 +592,7 @@ Das Gesamtsystem auf echter Hardware testen: Uhr, Wetter, Sensor, Google Sheets,
 | Host-Test für XY-Mapping erfolgreich | `Software/tests/test_ledmatrix.cpp` |
 | GitHub-Repository eingerichtet | `eisman07/PixelBoard` |
 | Context-Engineering-Struktur vorhanden | `AGENTS.md`, `docs/` |
+| NET-01: WLAN-Standalone-Test auf ESP32 bestanden (10.11.2026) | `Software/WLAN_Test/`, `docs/TESTS.md` |
+| TIME-01: NTP-Uhrzeit mit CET/CEST auf ESP32 bestanden (10.11.2026) | `Software/NTP_Test/`, `docs/TESTS.md` |
+| WEATHER-01: Wetter-API Open-Meteo festgelegt (10.11.2026) | `docs/WEATHER_API.md` |
+| WEATHER-02: Außentemperatur vom ESP32 abgerufen (10.11.2026) | `Software/Weather_Test/`, `docs/TESTS.md` |

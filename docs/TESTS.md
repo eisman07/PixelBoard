@@ -1,5 +1,13 @@
 # Tests
 
+## WEATHER-01/02 Wetter-API und Standalone-Test (2026-11-10)
+
+- **Ausgeführt und bestanden:** `curl` auf den Open-Meteo-Endpoint (siehe `docs/WEATHER_API.md`) vom Mac: JSON mit `current.temperature_2m` = 12.0 °C; HTTP-Variante liefert ebenfalls Status 200.
+- **Ausgeführt und bestanden:** `Software/Weather_Test/Weather_Test.ino` kompiliert ohne Warnungen (`--warnings all`, ESP32-Core 3.3.8, 1037304 Bytes = 79 % Flash), Upload auf ESP32.
+- **Ausgeführt und bestanden:** Serieller Monitor: vollständige JSON-Antwort und „Aussentemperatur: 12.0 °C“ (Messzeit 13:45), deckungsgleich mit dem `curl`-Wert.
+- **Nicht ausgeführt:** Fehlerfälle (kein WLAN, HTTP-Fehler, Antwort ohne `temperature_2m`) – Fehlerausgaben sind im Code vorhanden, robustes Parsen ist WEATHER-03. Startmeldungen nach dem Upload nicht mitgeschnitten (Monitor erst nach dem Start geöffnet).
+- Einschränkungen: TLS ohne Zertifikatsprüfung (`setInsecure()`); Standort Innsbruck ist `VERMUTUNG`.
+
 ## TIME-01 NTP-Standalone-Test (2026-11-10)
 
 - **Ausgeführt und bestanden:** `Software/NTP_Test/NTP_Test.ino` kompiliert ohne Warnungen (`--warnings all`, ESP32-Core 3.3.8), Upload auf ESP32.

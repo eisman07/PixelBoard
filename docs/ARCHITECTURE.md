@@ -41,3 +41,13 @@ Das Testprogramm erzeugt einen `Joystick` für GPIO 14, 34 und 35. Tasterereigni
 ## LED-Matrix-Mapping
 
 `Software/LedMatrix/LedMatrix.h` ist die einzige Stelle, die die LED-Verkabelung kennt. `LedMatrix::xyZuIndex(x, y)` rechnet logische Koordinaten ((0,0) links oben, 32 × 16) in einen Index eines gemeinsamen Puffers um (0–255 oberes Panel, 256–511 unteres Panel) und berücksichtigt Zickzack und 180°-Drehung. Die Datei ist unabhängig von FastLED; ein späteres `setPixel(x, y, farbe)` schreibt `leds[xyZuIndex(x, y)]`. FastLED ist noch nicht installiert bzw. eingebunden.
+
+## Netzwerk-Standalone-Tests (Dev 2)
+
+Drei eigenständige Sketches, jeweils ohne eigenen FreeRTOS-Task (laut Tickets), mit lokaler, per `.gitignore` ausgeschlossener `secrets.h` (WLAN-SSID/Passwort; Vorlage `secrets.example.h`). Jeder Sketch-Ordner braucht eine eigene `secrets.h`, weil die Arduino-Toolchain nur den Sketch-Ordner kompiliert.
+
+- `Software/WLAN_Test/`: `WiFi.mode(WIFI_STA)`, Netz-Scan, Verbindungsversuch mit 15-s-Timeout, Statustext für `wl_status_t`; im `loop()` alle 5 s Status, bei Trennung einfacher Neuversuch (echtes Reconnect = NET-02).
+- `Software/NTP_Test/`: `configTzTime()` mit POSIX-Zeitzone `CET-1CEST,M3.5.0,M10.5.0/3` und zwei NTP-Servern; `getLocalTime()` mit 30-s-Timeout erkennt fehlende Synchronisation; Ausgabe jede Sekunde.
+- `Software/Weather_Test/`: HTTPS-GET (`WiFiClientSecure` + `HTTPClient`, ohne Zertifikatsprüfung) an Open-Meteo (`docs/WEATHER_API.md`); Temperatur per Textsuche im Objekt `current` ausgelesen (ohne JSON-Library, robustes Parsen = WEATHER-03); Abfrage beim Start und danach alle 60 s.
+
+Für die spätere Integration (TIME-02, WEATHER-04) werden diese Teile in TimeTask und WeatherTask überführt.

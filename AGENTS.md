@@ -16,6 +16,7 @@ Dieses Projekt enthält eine Arduino-nahe C++-Klasse für einen ESP32-Joystick m
 - FreeRTOS-Grundprogramm: `Software/FreeRTOS_ABC/FreeRTOS_ABC.ino`
 - WLAN-Standalone-Test (NET-01): `Software/WLAN_Test/WLAN_Test.ino` (Zugangsdaten in lokaler, ignorierter `secrets.h`; Vorlage `secrets.example.h`)
 - NTP-Standalone-Test (TIME-01): `Software/NTP_Test/NTP_Test.ino` (Zeitzone CET/CEST, eigene ignorierte `secrets.h`)
+- Wetter-Standalone-Test (WEATHER-02): `Software/Weather_Test/Weather_Test.ino`; API-Festlegung (WEATHER-01): `docs/WEATHER_API.md`
 - Zentrales LED-XY-Mapping: `Software/LedMatrix/LedMatrix.h` (Host-Test: `Software/tests/test_ledmatrix.cpp`)
 - CAD-Vorbereitung, Hook-Einrichtung und PR-Prüfung: `docs/CAD_WORKFLOW.md` (Skript: `scripts/prepare_cad.py`, Tests: `scripts/tests/`)
 - Geprüfte Kollegenstände und offene CAD-Integrationsentscheidungen (Momentaufnahme): `docs/INTEGRATION_REVIEW.md`

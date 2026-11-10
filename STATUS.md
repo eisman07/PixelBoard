@@ -7,11 +7,12 @@ Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
 - 2026-11-10: `git pull --ff-only origin main` → „Bereits aktuell“; main weiterhin `8d36daf`. Neu nur auf `origin/koray`: `ce635dd` (2026-11-10, `esp-borad.prt.5` im Repo-Root, Branch basiert noch auf `83ada20` ohne CAD-Workflow) – kein PR, nicht in main.
 - main: `8d36daf` (2026-11-03, Merge PR #7 mit Regel-Umgehung der Review-Pflicht auf Nutzerauftrag). `Hardware/Pixelboard/pixelboard.asm` = Noahs Stand aus `0351b67` (10 Bauteile; `git rev-parse` verglichen). GitHub-Check „CAD checks“ für #7 bestanden.
 - PR #6 mit Kommentar geschlossen (Root-Kopie und 8 Löschungen nicht übernommen); PR #5 war bereits geschlossen (GitHub-PR-Liste, 2026-11-03).
-- Laut `KANBAN.md` (Stand 2026-09-29) stehen alle Tickets auf TODO, auch Clemens' Tickets NET-01, TIME-01, NET-02, WEATHER-01–04, CLOUD-01, TIME-02.
+- Clemens (Dev 2): NET-01, TIME-01, WEATHER-01/02 DONE; offen NET-02, WEATHER-03/04, CLOUD-01, TIME-02 (`KANBAN.md`, 2026-11-10). Alle Tickets von Noah und Koray laut `KANBAN.md` weiter TODO.
 - 2026-11-10: Team-Board „SPL_4b_Erbas“ (Screenshot vom Nutzer): alle sichtbaren Karten in „offen“, „in Bearbeitung“/„Debuggen“ leer. Kürzel EC = Clemens (WLAN-, NTP-, Wetter-Standalone-Test), BN = Noah, EK = Koray.
 - NET-01 erledigt (2026-11-10): `Software/WLAN_Test/` auf ESP32 (`/dev/cu.usbserial-0001`) getestet, verbunden mit Handy-Hotspot, IP ausgegeben (`docs/TESTS.md`). Brownout-Neustarts lagen am USB-Kabel. Zugangsdaten nur in lokaler `secrets.h` (ignoriert).
 - TIME-01 erledigt (2026-11-10): `Software/NTP_Test/` zeigt korrekte lokale Zeit (CET) auf dem ESP32, Abgleich mit Mac-Uhr (`docs/TESTS.md`).
-- Ob seither Tickets bearbeitet wurden: `UNBEKANNT` (im Ordner kein Code für WLAN/NTP/Wetter/Sheets).
+- WEATHER-01/02 erledigt (2026-11-10): Open-Meteo ohne API-Schlüssel (`docs/WEATHER_API.md`); `Software/Weather_Test/` gibt auf dem ESP32 die Außentemperatur aus (`docs/TESTS.md`).
+- Commit `0061adb` (NET-01, TIME-01) auf lokalem Branch `clemens/net01-time01`, nicht gepusht. Wetter-Änderungen noch uncommittet.
 - Deadlines Phase 1–3 (02.10./06.10./09.10.2026) sind vorbei; Phase 4 (Integration, Gesamtsystemtest) endet am 13.10.2026.
 
 ## Erledigt (laut `KANBAN.md` → Done)
@@ -22,6 +23,9 @@ Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
 | FreeRTOS-Test A/B/C auf ESP32 | Grundlage Task-Architektur | `Software/FreeRTOS_ABC/` |
 | XY→LED-Mapping mit Platzhalter für LED 0 | zentrale Rendering-Grundlage | `Software/LedMatrix/LedMatrix.h` |
 | Repository + Kontextdokumentation | Teamarbeit | `AGENTS.md`, `docs/`, `KANBAN.md` |
+| NET-01 WLAN-Test | Grundlage aller Netzwerkfunktionen | `Software/WLAN_Test/`, `docs/TESTS.md` |
+| TIME-01 NTP-Test | lokale Uhrzeit inkl. Sommerzeit | `Software/NTP_Test/`, `docs/TESTS.md` |
+| WEATHER-01/02 Wetter-API + Test | Außentemperatur | `docs/WEATHER_API.md`, `Software/Weather_Test/` |
 
 ## Verifizierte Ergebnisse
 
@@ -31,7 +35,7 @@ Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
 
 ## Relevante Dateien
 
-`KANBAN.md` · `docs/HARDWARE.md` · `docs/TESTS.md` · `docs/ARCHITECTURE.md` · `Software/`
+`KANBAN.md` · `docs/HARDWARE.md` · `docs/TESTS.md` · `docs/ARCHITECTURE.md` · `docs/WEATHER_API.md` · `Software/`
 
 ## Offene Probleme
 
@@ -40,7 +44,7 @@ Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
 
 ## Nächste Schritte
 
-- Nächste eigene Tickets: NET-02 (Reconnect), WEATHER-01 (Wetter-API festlegen), CLOUD-01. Team-Board: Karte „NTP-Uhrzeit“ verschieben. Team-Board-Karte „WLAN-Verbindung“ auf erledigt schieben (manuell).
+- Nächste eigene Tickets: WEATHER-03 (robustes Parsen, ggf. ArduinoJson), NET-02 (Reconnect), CLOUD-01. Standort fürs Wetter im Team klären (`VERMUTUNG` Innsbruck). Team-Board: Karte „NTP-Uhrzeit“ verschieben. Team-Board-Karte „WLAN-Verbindung“ auf erledigt schieben (manuell).
 
 - Korays `esp-borad.prt.5` (Tippfehler „borad“?) unter `Hardware/Pixelboard/` mit festem Namen übernehmen – Name/Inhalt mit Koray klären (`VERMUTUNG`: ESP32-Board-Modell).
 
