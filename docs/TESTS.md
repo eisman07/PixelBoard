@@ -1,5 +1,14 @@
 # Tests
 
+## CLOUD-01 Google-Sheets-Anbindung (2026-11-10)
+
+- **Ausgeführt und bestanden:** Web-App (Einrichtung `docs/SHEETS.md`) per `curl` (GET) vom Mac: `{"ok":true,"text":"PixelBoard-Empfaenger bereit"}`.
+- **Ausgeführt und bestanden:** `Software/Sheets_Test/` kompiliert ohne Warnungen (`CPUFreq=160`, 1033728 Bytes = 78 % Flash). Testwerte ohne DHT22: laufende Nummer, WLAN-RSSI, Laufzeit.
+- **Ausgeführt, fehlgeschlagen → behoben:** Automatischer Redirect des `HTTPClient` (POST → 302 → GET an `script.googleusercontent.com`) lieferte HTTP 400 (Debug-Ausgabe `DebugLevel=debug`). Jetzt eigene GET-Anfrage an die `Location`-Adresse. VERMUTUNG: Die zwei Sendungen mit HTTP 400 (ca. 17:38 und 17:41) wurden trotzdem gespeichert, da das Skript beim 302 bereits gelaufen ist.
+- **Ausgeführt, Befund → behoben:** Erste Sendung direkt nach dem WLAN-Verbinden scheiterte in 3 von 3 Läufen („DNS Failed“, WLAN riss kurz ab, HTTP −1). Sketch wiederholt bei Verbindungsfehler einmal nach 5 s → danach „2. Versuch: OK (HTTP 200)“.
+- **Ausgeführt und bestanden:** Sendungen Nr. 2–5 (17:44–17:47) und Nr. 1 im letzten Lauf (18:03): jeweils „OK (HTTP 200)“, d. h. das Skript hat nach `appendRow` `{"ok":true}` gemeldet; Dauer je Sendung ca. 5–6 s.
+- **Ausstehend:** Sichtprüfung der Zeilen im Tabellenblatt `test` durch den Nutzer.
+
 ## TIME-02 TimeTask (2026-11-10)
 
 - **Ausgeführt und bestanden:** `Software/TimeTask/` kompiliert ohne Warnungen (`esp32:esp32:esp32:CPUFreq=160`, 924041 Bytes = 70 % Flash); `cmp` der Kopie `WlanReconnect.h` gegen `Software/WLAN_Reconnect/`: identisch.

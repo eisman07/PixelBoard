@@ -7,12 +7,12 @@ Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
 - 2026-11-10: `git pull --ff-only origin main` → „Bereits aktuell“; main weiterhin `8d36daf`. Neu nur auf `origin/koray`: `ce635dd` (2026-11-10, `esp-borad.prt.5` im Repo-Root, Branch basiert noch auf `83ada20` ohne CAD-Workflow) – kein PR, nicht in main.
 - main: `8d36daf` (2026-11-03, Merge PR #7 mit Regel-Umgehung der Review-Pflicht auf Nutzerauftrag). `Hardware/Pixelboard/pixelboard.asm` = Noahs Stand aus `0351b67` (10 Bauteile; `git rev-parse` verglichen). GitHub-Check „CAD checks“ für #7 bestanden.
 - PR #6 mit Kommentar geschlossen (Root-Kopie und 8 Löschungen nicht übernommen); PR #5 war bereits geschlossen (GitHub-PR-Liste, 2026-11-03).
-- Clemens (Dev 2): NET-01/02, TIME-01/02, WEATHER-01–04 DONE; offen nur CLOUD-01 (Zuständigkeit laut `KANBAN.md` „umverteilt von Koray“, auf dem Team-Board unklar → mit Koray klären) (`KANBAN.md`, 2026-11-10). Alle Tickets von Noah und Koray laut `KANBAN.md` weiter TODO.
+- Clemens (Dev 2): alle 9 Einzeltickets DONE (NET-01/02, TIME-01/02, WEATHER-01–04, CLOUD-01). CLOUD-01-Zuständigkeit noch mit Koray abstimmen (`KANBAN.md` vs. Team-Board). Offen nur Team-Tickets INT-01–03. (`KANBAN.md`, 2026-11-10). Alle Tickets von Noah und Koray laut `KANBAN.md` weiter TODO.
 - 2026-11-10: Team-Board „SPL_4b_Erbas“ (Screenshot vom Nutzer): alle sichtbaren Karten in „offen“, „in Bearbeitung“/„Debuggen“ leer. Kürzel EC = Clemens (WLAN-, NTP-, Wetter-Standalone-Test), BN = Noah, EK = Koray.
 - NET-01 erledigt (2026-11-10): `Software/WLAN_Test/` auf ESP32 (`/dev/cu.usbserial-0001`) getestet, verbunden mit Handy-Hotspot, IP ausgegeben (`docs/TESTS.md`). Brownout-Neustarts lagen am USB-Kabel. Zugangsdaten nur in lokaler `secrets.h` (ignoriert).
 - TIME-01 erledigt (2026-11-10): `Software/NTP_Test/` zeigt korrekte lokale Zeit (CET) auf dem ESP32, Abgleich mit Mac-Uhr (`docs/TESTS.md`).
 - WEATHER-01/02 erledigt (2026-11-10): Open-Meteo ohne API-Schlüssel (`docs/WEATHER_API.md`); `Software/Weather_Test/` gibt auf dem ESP32 die Außentemperatur aus (`docs/TESTS.md`).
-- Lokaler Branch `clemens/dev2-netzwerk` (umbenannt von `clemens/net01-time01`): `0061adb` NET-01/TIME-01, `1e41d15` WEATHER-01/02, `e137769` WEATHER-03/NET-02/WEATHER-04; TIME-02 noch uncommittet; nicht gepusht.
+- Lokaler Branch `clemens/dev2-netzwerk` (umbenannt von `clemens/net01-time01`): `0061adb` NET-01/TIME-01, `1e41d15` WEATHER-01/02, `e137769` WEATHER-03/NET-02/WEATHER-04, `8b8e277` TIME-02; CLOUD-01 noch uncommittet; nicht gepusht.
 - Deadlines Phase 1–3 (02.10./06.10./09.10.2026) sind vorbei; Phase 4 (Integration, Gesamtsystemtest) endet am 13.10.2026.
 
 ## Erledigt (laut `KANBAN.md` → Done)
@@ -30,9 +30,11 @@ Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
 | NET-02 WLAN-Reconnect | Verbindung nach Verlust zurück, nicht blockierend | `Software/WLAN_Reconnect/`, 17 Host-Tests + ESP32 |
 | WEATHER-04 WeatherTask | periodisches Wetter als FreeRTOS-Task | `Software/WeatherTask/`, ESP32-Mitschnitte |
 | TIME-02 TimeTask | Uhrzeit als FreeRTOS-Task, NTP nur alle 60 min | `Software/TimeTask/`, ESP32-Mitschnitte |
+| CLOUD-01 Google Sheets | Testwerte ins Sheet, Sende-Funktion für CLOUD-02 | `Software/Sheets_Test/`, `docs/SHEETS.md` |
 
 ## Verifizierte Ergebnisse
 
+- 2026-11-10: CLOUD-01: 5 Sendungen vom ESP32 mit „OK (HTTP 200)“ (Skript bestätigt `appendRow`); Sichtprüfung im Sheet durch Nutzer ausstehend (`docs/TESTS.md`).
 - 2026-11-10: TimeTask auf ESP32: korrekte Zeit (CET), 1 NTP-Abgleich im Testzeitraum, Anzeige lückenlos (`docs/TESTS.md`).
 - 2026-11-10: WeatherTask auf ESP32 (160 MHz): Anzeige lückenlos 1/s, Abruf alle 60 s, Hotspot-Ausfall ohne Blockade überstanden (`docs/TESTS.md`).
 - 2026-11-10: Board-Befund: bei Einstellung 240 MHz läuft die CPU real mit 80 MHz, FreeRTOS-Zeiten 3× zu lang → 160 MHz verwenden (`docs/HARDWARE.md`).
@@ -44,7 +46,7 @@ Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
 
 ## Relevante Dateien
 
-`KANBAN.md` · `docs/HARDWARE.md` · `docs/TESTS.md` · `docs/ARCHITECTURE.md` · `docs/WEATHER_API.md` · `Software/`
+`KANBAN.md` · `docs/HARDWARE.md` · `docs/TESTS.md` · `docs/ARCHITECTURE.md` · `docs/WEATHER_API.md` · `docs/SHEETS.md` · `Software/`
 
 ## Offene Probleme
 

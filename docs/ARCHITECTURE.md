@@ -75,3 +75,7 @@ Für die spätere Integration (TIME-02, WEATHER-04) werden diese Teile in TimeTa
 - Der TimeTask wartet, bis das WLAN einmal verbunden ist, startet dann einmalig SNTP mit `configTzTime()` (CET/CEST wie TIME-01) und setzt das Abgleichintervall mit `sntp_set_sync_interval()` auf 60 min (Core-Standard `CONFIG_LWIP_SNTP_UPDATE_DELAY` = 3 h). SNTP gleicht im Hintergrund ab; jeder Abgleich wird über `sntp_set_time_sync_notification_cb()` gezählt.
 - Danach liest er alle 250 ms nur die interne Uhr (`getLocalTime(&t, 0)`, kein Netzwerk, wartet nie) und schreibt `struct UhrzeitDaten` (gültig, `struct tm` inkl. Sommerzeit-Flag, Anzahl Abgleiche, Zeitpunkt des letzten Abgleichs) unter Mutex.
 - Schnittstelle für Noahs DisplayTask: `uhrzeitLesen(UhrzeitDaten&)` liefert eine Kopie. Fällt das WLAN aus, läuft die Uhr intern weiter; der nächste Abgleich erfolgt automatisch.
+
+## Google-Sheets-Anbindung (CLOUD-01)
+
+Details und Einrichtung: `docs/SHEETS.md`. ESP32 → HTTPS-POST (JSON `{"typ":…,"werte":[…]}`) → Google-Apps-Script-Web-App (`Software/Sheets_Test/apps_script.gs`, an das Sheet gebunden, `@OnlyCurrentDoc`) → `appendRow` im Tabellenblatt `<typ>`. `SheetsClient.h` (`Sheets::senden()`) prüft Eingaben, baut das JSON, sendet den POST ohne automatischen Redirect und holt die Skript-Antwort per eigener GET-Anfrage von der `Location`-Adresse. Web-App-URL nur in lokaler `secrets.h`. Blockiert den Aufrufer ca. 5–6 s → in FreeRTOS in eigenem Task verwenden (CLOUD-02).

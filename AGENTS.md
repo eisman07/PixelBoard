@@ -18,6 +18,7 @@ Dieses Projekt enthält eine Arduino-nahe C++-Klasse für einen ESP32-Joystick m
 - WLAN-Reconnect (NET-02): `Software/WLAN_Reconnect/` mit Logik `WlanReconnect.h` (Host-Test: `Software/tests/test_wlanreconnect.cpp`)
 - WeatherTask (WEATHER-04): `Software/WeatherTask/WeatherTask.ino` (FreeRTOS: WlanTask, WeatherTask, AnzeigeTask; Header-Kopien von `WlanReconnect.h`/`WetterParser.h`)
 - TimeTask (TIME-02): `Software/TimeTask/TimeTask.ino` (FreeRTOS: WlanTask, TimeTask, AnzeigeTask; Schnittstelle `uhrzeitLesen()`)
+- Google-Sheets-Anbindung (CLOUD-01): `Software/Sheets_Test/` (Sende-Funktion `SheetsClient.h`, Empfänger `apps_script.gs`); Einrichtung: `docs/SHEETS.md`
 - NTP-Standalone-Test (TIME-01): `Software/NTP_Test/NTP_Test.ino` (Zeitzone CET/CEST, eigene ignorierte `secrets.h`)
 - Wetter-Standalone-Test (WEATHER-02): `Software/Weather_Test/Weather_Test.ino`; robuster Parser (WEATHER-03): `Software/Weather_Test/WetterParser.h` (Host-Test: `Software/tests/test_wetterparser.cpp`); API-Festlegung (WEATHER-01): `docs/WEATHER_API.md`
 - Zentrales LED-XY-Mapping: `Software/LedMatrix/LedMatrix.h` (Host-Test: `Software/tests/test_ledmatrix.cpp`)

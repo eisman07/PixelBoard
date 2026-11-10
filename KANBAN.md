@@ -1,6 +1,6 @@
 # PixelBoard Kanban
 
-Stand: 10.11.2026 (Clemens: NET-01/02, TIME-01/02, WEATHER-01–04 erledigt; offen CLOUD-01). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
+Stand: 10.11.2026 (Clemens: alle Einzeltickets erledigt – NET-01/02, TIME-01/02, WEATHER-01–04, CLOUD-01). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
 
 ## Team
 
@@ -60,7 +60,7 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), erstes X
 | NET-02 | WLAN-Reconnect | Clemens | 06.10.2026 | NET-01 | DONE (2026-11-10) |
 | WEATHER-01 | Wetter-API festlegen | Clemens | 06.10.2026 | – | DONE (2026-11-10) |
 | WEATHER-02 | Wetter Standalone-Test | Clemens | 06.10.2026 | NET-01, WEATHER-01 | DONE (2026-11-10) |
-| CLOUD-01 | Google-Sheets-Anbindung testen | Clemens | 06.10.2026 | NET-01 | TODO |
+| CLOUD-01 | Google-Sheets-Anbindung testen | Clemens | 06.10.2026 | NET-01 | DONE (2026-11-10) |
 | WEATHER-03 | Wetterdaten sauber parsen | Clemens | 09.10.2026 | WEATHER-02 | DONE (2026-11-10) |
 | TIME-02 | TimeTask | Clemens | 13.10.2026 | TIME-01, NET-02 | DONE (2026-11-10) |
 | WEATHER-04 | WeatherTask | Clemens | 13.10.2026 | WEATHER-03, NET-02 | DONE (2026-11-10) |
@@ -290,7 +290,7 @@ Wetterdaten vom ESP32 aus mit einem Standalone-Programm abrufen.
 **Verantwortlich:** Clemens (umverteilt von Koray, siehe Fairness)  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** NET-01  
-**Status:** TODO
+**Status:** DONE – `Software/Sheets_Test/`, Einrichtung und Schnittstelle in `docs/SHEETS.md` (2026-11-10). Zuständigkeit laut Team-Board noch mit Koray abzustimmen.
 
 #### Beschreibung
 
@@ -600,3 +600,4 @@ Das Gesamtsystem auf echter Hardware testen: Uhr, Wetter, Sensor, Google Sheets,
 | NET-02: Nicht blockierender WLAN-Reconnect mit wachsender Wartezeit, 17 Host-Tests + Hardwaretest (10.11.2026) | `Software/WLAN_Reconnect/`, `docs/TESTS.md` |
 | WEATHER-04: WeatherTask (FreeRTOS) mit Mutex-geschützten Wetterdaten, Ausfall blockiert Anzeige nicht (10.11.2026) | `Software/WeatherTask/`, `docs/TESTS.md` |
 | TIME-02: TimeTask (FreeRTOS), Uhrzeit per Mutex für andere Tasks, NTP-Abgleich nur alle 60 min (10.11.2026) | `Software/TimeTask/`, `docs/TESTS.md` |
+| CLOUD-01: Testwerte vom ESP32 per Apps-Script-Web-App ins Google Sheet, Sende-Funktion für CLOUD-02 (10.11.2026) | `Software/Sheets_Test/`, `docs/SHEETS.md` |
