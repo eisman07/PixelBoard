@@ -1,12 +1,16 @@
 # SPL – Status
 
-Stand: 2026-11-03 (Details in `KANBAN.md` und `docs/`)
+Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
 
-- main: `d32bfa3` (2026-10-20, Merge PR #4 CAD-Baugruppe), `git fetch` 2026-11-03.
-- PR #6 (Noah, `2b74a1c`, 2026-11-03, `git fetch refs/pull/*`): fügt neue `pixelboard.asm` im **Repo-Root** hinzu und löscht 8 Dateien, u. a. `Hardware/Pixelboard/eckteil.prt`, `displayplatte.prt`, `baumann_eckteil.prt`, `.github/workflows/check-cad.yml`, `.githooks/pre-commit`, `.gitattributes`, `CLAUDE.md` (`git diff --name-status main...origin/pr/6`). Neue asm referenziert `eckteil.prt` (`strings`). `scripts/check_cad.py --base d32bfa3`: bestanden (prüft nur nummerierte Dateien). Nicht gemergt; Ersatz vorbereitet (siehe Nächste Schritte). PR #5 (`0306626`, nur `*.prt.N`) ist überholt.
+- 2026-11-10: `git pull --ff-only origin main` → „Bereits aktuell“; main weiterhin `8d36daf`. Neu nur auf `origin/koray`: `ce635dd` (2026-11-10, `esp-borad.prt.5` im Repo-Root, Branch basiert noch auf `83ada20` ohne CAD-Workflow) – kein PR, nicht in main.
+- main: `8d36daf` (2026-11-03, Merge PR #7 mit Regel-Umgehung der Review-Pflicht auf Nutzerauftrag). `Hardware/Pixelboard/pixelboard.asm` = Noahs Stand aus `0351b67` (10 Bauteile; `git rev-parse` verglichen). GitHub-Check „CAD checks“ für #7 bestanden.
+- PR #6 mit Kommentar geschlossen (Root-Kopie und 8 Löschungen nicht übernommen); PR #5 war bereits geschlossen (GitHub-PR-Liste, 2026-11-03).
 - Laut `KANBAN.md` (Stand 2026-09-29) stehen alle Tickets auf TODO, auch Clemens' Tickets NET-01, TIME-01, NET-02, WEATHER-01–04, CLOUD-01, TIME-02.
+- 2026-11-10: Team-Board „SPL_4b_Erbas“ (Screenshot vom Nutzer): alle sichtbaren Karten in „offen“, „in Bearbeitung“/„Debuggen“ leer. Kürzel EC = Clemens (WLAN-, NTP-, Wetter-Standalone-Test), BN = Noah, EK = Koray.
+- NET-01 erledigt (2026-11-10): `Software/WLAN_Test/` auf ESP32 (`/dev/cu.usbserial-0001`) getestet, verbunden mit Handy-Hotspot, IP ausgegeben (`docs/TESTS.md`). Brownout-Neustarts lagen am USB-Kabel. Zugangsdaten nur in lokaler `secrets.h` (ignoriert).
+- TIME-01 erledigt (2026-11-10): `Software/NTP_Test/` zeigt korrekte lokale Zeit (CET) auf dem ESP32, Abgleich mit Mac-Uhr (`docs/TESTS.md`).
 - Ob seither Tickets bearbeitet wurden: `UNBEKANNT` (im Ordner kein Code für WLAN/NTP/Wetter/Sheets).
 - Deadlines Phase 1–3 (02.10./06.10./09.10.2026) sind vorbei; Phase 4 (Integration, Gesamtsystemtest) endet am 13.10.2026.
 
@@ -21,6 +25,7 @@ Stand: 2026-11-03 (Details in `KANBAN.md` und `docs/`)
 
 ## Verifizierte Ergebnisse
 
+- 2026-11-10: Host-Test `test_ledmatrix` – „Alle Tests bestanden“; `python3 -m unittest discover -s scripts/tests` – 28 Tests OK.
 - 2026-10-11: Host-Test `Software/tests/test_ledmatrix.cpp` erneut ausgeführt – „Alle Tests bestanden“ (gilt nur für die Platzhalter-Lage von LED 0).
 - Weitere Prüfungen siehe `docs/TESTS.md`.
 
@@ -35,7 +40,11 @@ Stand: 2026-11-03 (Details in `KANBAN.md` und `docs/`)
 
 ## Nächste Schritte
 
-0. PR #7 (`noah-asm-integration`): Noahs neueste `Hardware/Pixelboard/pixelboard.asm` aus `0351b67` (10 Bauteile); Root-Kopie und Löschungen aus #6 nicht übernommen. Offen: Baugruppe in Creo öffnen.
+- Nächste eigene Tickets: NET-02 (Reconnect), WEATHER-01 (Wetter-API festlegen), CLOUD-01. Team-Board: Karte „NTP-Uhrzeit“ verschieben. Team-Board-Karte „WLAN-Verbindung“ auf erledigt schieben (manuell).
+
+- Korays `esp-borad.prt.5` (Tippfehler „borad“?) unter `Hardware/Pixelboard/` mit festem Namen übernehmen – Name/Inhalt mit Koray klären (`VERMUTUNG`: ESP32-Board-Modell).
+
+0. Baugruppe in Creo öffnen und Bauteilreferenzen prüfen (nicht ausgeführt). Lokal liegt Noahs Stand als `Hardware/Pixelboard/pixelboard.asm.7` (ignoriert), damit der Hook ihn nicht überschreibt. Branch `noah-asm-integration` kann gelöscht werden.
 
 1. Tatsächlichen Stand von NET-01, TIME-01, WEATHER-01/02 und CLOUD-01 klären und in `KANBAN.md` nachtragen.
 2. Fehlende Standalone-Tests (WLAN, NTP, Wetter, Sheets) vor der Integration am 13.10.2026 erledigen.

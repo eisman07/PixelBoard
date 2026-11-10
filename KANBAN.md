@@ -55,8 +55,8 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), erstes X
 | LED-05 | Kleine Schrift darstellen | Noah | 09.10.2026 | LED-04 | TODO |
 | LED-06 | Laufschrift | Noah | 09.10.2026 | LED-05 | TODO |
 | LED-07 | DisplayTask | Noah | 13.10.2026 | LED-04 | TODO |
-| NET-01 | WLAN Standalone-Test | Clemens | 02.10.2026 | – | TODO |
-| TIME-01 | NTP Standalone-Test | Clemens | 02.10.2026 | NET-01 | TODO |
+| NET-01 | WLAN Standalone-Test | Clemens | 02.10.2026 | – | DONE (2026-11-10) |
+| TIME-01 | NTP Standalone-Test | Clemens | 02.10.2026 | NET-01 | DONE (2026-11-10) |
 | NET-02 | WLAN-Reconnect | Clemens | 06.10.2026 | NET-01 | TODO |
 | WEATHER-01 | Wetter-API festlegen | Clemens | 06.10.2026 | – | TODO |
 | WEATHER-02 | Wetter Standalone-Test | Clemens | 06.10.2026 | NET-01, WEATHER-01 | TODO |
@@ -210,7 +210,7 @@ Die Display-Ausgabe in die FreeRTOS-Architektur integrieren. Festlegen, wie ande
 **Verantwortlich:** Clemens  
 **Deadline:** 02.10.2026  
 **Abhängigkeiten:** Keine  
-**Status:** TODO
+**Status:** DONE – `Software/WLAN_Test/`, auf ESP32 verbunden (2026-11-10, `docs/TESTS.md`)
 
 #### Beschreibung
 
@@ -227,7 +227,7 @@ Ein Standalone-ESP32-Programm ohne eigenen FreeRTOS-Task erstellen, das sich mit
 **Verantwortlich:** Clemens  
 **Deadline:** 02.10.2026  
 **Abhängigkeiten:** NET-01  
-**Status:** TODO
+**Status:** DONE – `Software/NTP_Test/`, auf ESP32 getestet (2026-11-10, `docs/TESTS.md`)
 
 #### Beschreibung
 

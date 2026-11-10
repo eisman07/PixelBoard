@@ -1,5 +1,26 @@
 # Tests
 
+## TIME-01 NTP-Standalone-Test (2026-11-10)
+
+- **Ausgeführt und bestanden:** `Software/NTP_Test/NTP_Test.ino` kompiliert ohne Warnungen (`--warnings all`, ESP32-Core 3.3.8), Upload auf ESP32.
+- **Ausgeführt und bestanden:** Serieller Monitor: „Tuesday, 10.11.2026 13:37:49 CET (Sommerzeit: nein)“ jede Sekunde; Mac-Uhr zur selben Zeit 13:37:51 CET (Differenz = Auslese-Verzögerung). Zeit kommt per NTP (`pool.ntp.org`), keine fest kodierte Zeit.
+- **Ausgeführt, fehlgeschlagen → behoben:** Erster Lauf meldete „FEHLER: Keine Zeit vom NTP-Server erhalten“ nach 10 s, Zeit kam kurz danach. Timeout auf 30 s erhöht; Startmeldungen des zweiten Laufs nicht mitgeschnitten, Zeitausgabe korrekt.
+- **Ausgeführt und bestanden (Host):** POSIX-Regel `CET-1CEST,M3.5.0,M10.5.0/3` mit macOS `date` an den Umstellzeitpunkten 2026 geprüft (29.03. 01:59:59 CET → 03:00:00 CEST, 25.10. 02:59:59 CEST → 02:00:00 CET, 01.07. CEST). Auf dem ESP32 nur Winterzeit beobachtet.
+- Annahme: Zeitzone Österreich (CET/CEST) – nicht in den Anforderungen festgelegt.
+
+## NET-01 WLAN-Standalone-Test (2026-11-10)
+
+- **Ausgeführt und bestanden:** `arduino-cli compile --fqbn esp32:esp32:esp32 --warnings all` (CLI aus Arduino IDE, ESP32-Core 3.3.8) für `Software/WLAN_Test/WLAN_Test.ino` mit Platzhalter-`secrets.h` aus der Vorlage: keine Warnungen, 890628 Bytes (67 %) Flash.
+- **Ausgeführt und bestanden:** `git check-ignore Software/WLAN_Test/secrets.h` → ignoriert durch `.gitignore`.
+- **Ausgeführt und bestanden:** Upload auf ESP32 über `/dev/cu.usbserial-0001` (Hash verifiziert).
+- **Ausgeführt, fehlgeschlagen:** Verbindung mit Hotspot (erste, nicht existierende SSID) – wiederholt „FEHLER nach 15000 ms: Getrennt (Status 6)“; Fehlererkennung funktioniert, Ursache `UNBEKANNT` (VERMUTUNG: Hotspot nicht aktiv/sichtbar oder nicht 2,4 GHz).
+- **Ausgeführt, fehlgeschlagen (2026-11-10, Handy-Hotspot):** ESP32 startet in Schleife neu, „E BOD: Brownout detector was triggered“ direkt nach „NET-01 WLAN-Test gestartet“ (beim Einschalten des Funkmoduls). VERMUTUNG: USB-Stromversorgung (Kabel/Port/Hub) zu schwach.
+- **Ausgeführt, fehlgeschlagen:** Erneuter Versuch sowie Versuch mit `WiFi.setTxPower(WIFI_POWER_8_5dBm)` – Brownout bleibt (danach wieder entfernt). Beim ersten Lauf (nicht existierende SSID) trat kein Brownout auf; Unterschied `UNBEKANNT`.
+- **Ausgeführt, bestanden:** Mit neuem USB-Kabel direkt am Mac kein Brownout mehr (Ursache war Kabel/Versorgung). Netz-Scan liefert 10 Netze (2,4 GHz).
+- **Ausgeführt, fehlgeschlagen:** Hotspot nicht in der Scan-Liste → „Getrennt (Status 6)“. VERMUTUNG: Hotspot nicht aktiv oder nicht im 2,4-GHz-Band.
+- **Ausgeführt und bestanden (2026-11-10):** Nach Aktivieren des Handy-Hotspots (2,4 GHz) Serieller Monitor: „Status: VERBUNDEN, IP 172.20.10.2, -44 dBm“ alle 5 s, stabil. Fehlerfall (Netz nicht verfügbar) zuvor erkannt und gemeldet („FEHLER … Getrennt (Status 6)“, neuer Versuch).
+- **Nicht ausgeführt:** Fehlerfall mit sichtbarem Netz und falschem Passwort. Hinweis: ESP32-Core 3.3.8 meldet nicht gefundene SSID als Status 6 „Getrennt“, nicht als „SSID nicht gefunden“.
+
 ## Baugruppe aus PR #6 (2026-11-03)
 
 - **Ausgeführt und bestanden:** `Hardware/Pixelboard/pixelboard.asm` byteweise identisch mit `origin/pr/6:Hardware/Pixelboard/pixelboard.asm` aus `0351b67` (SHA-256 `c2059feb…`). Diff gegen main: nur diese CAD-Datei geändert. Alle 10 enthaltenen Bauteilnamen als `.prt` in `Hardware/Pixelboard/` getrackt.
