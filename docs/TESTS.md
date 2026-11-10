@@ -1,5 +1,13 @@
 # Tests
 
+## TIME-02 TimeTask (2026-11-10)
+
+- **Ausgeführt und bestanden:** `Software/TimeTask/` kompiliert ohne Warnungen (`esp32:esp32:esp32:CPUFreq=160`, 924041 Bytes = 70 % Flash); `cmp` der Kopie `WlanReconnect.h` gegen `Software/WLAN_Reconnect/`: identisch.
+- **Ausgeführt und bestanden:** Ohne erreichbaren Hotspot lief die Anzeige lückenlos jede Sekunde mit „--:--:-- (noch keine Zeit)“ (59 bzw. 141 Zeilen, laufende Nummer ohne Lücke), WLAN-Wartezeiten 2/4/8/16/30 s.
+- **Ausgeführt und bestanden:** Nach Einschalten des Hotspots: „SNTP gestartet, Abgleich alle 60 min“, 4 s später „NTP-Abgleich Nr. 1“, danach korrekte Zeit „10.11.2026 14:50:09 CET“. In 61 s (Lauf 1) bzw. 16 s (Lauf 2) genau **ein** NTP-Abgleich → kein unnötiges Polling; die Zeit läuft aus der internen Uhr weiter.
+- **Ausgeführt, Befund → angepasst:** Anzeige lag gegenüber der Mac-Uhr (Empfangszeit der Zeile) ca. 1 s zurück, weil der TimeTask nur 1×/s schrieb. TimeTask-Takt auf 250 ms erhöht; danach Abweichung weiter unter 1 s (Anzeige liest kurz nach dem Sekundenwechsel, Wert bis 250 ms alt + ca. 90 ms Übertragung bei 9600 Baud). Für eine Anzeige mit Sekunden ausreichend.
+- **Nicht ausgeführt:** Zweiter NTP-Abgleich nach 60 min, Verhalten über einen Sommerzeit-Wechsel (Regel nur am Mac geprüft, siehe TIME-01).
+
 ## WEATHER-04 WeatherTask (2026-11-10)
 
 - **Ausgeführt und bestanden:** `Software/WeatherTask/` kompiliert ohne Warnungen (`esp32:esp32:esp32:CPUFreq=160`, 1038612 Bytes = 79 % Flash). `cmp` der kopierten Header gegen `Software/WLAN_Reconnect/WlanReconnect.h` und `Software/Weather_Test/WetterParser.h`: identisch.

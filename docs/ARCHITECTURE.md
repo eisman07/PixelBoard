@@ -67,3 +67,11 @@ Für die spätere Integration (TIME-02, WEATHER-04) werden diese Teile in TimeTa
 - Ein Abruf blockiert nur den WeatherTask, höchstens ca. 10 s (HTTP-Connect-, Lese- und TLS-Handshake-Timeout je 10 s; Handshake-Standard des Cores wären 120 s).
 - `WlanReconnect.h` und `WetterParser.h` liegen als Kopie im Sketch-Ordner (Arduino kompiliert nur den Sketch-Ordner). Gleichheit mit den Originalen per `cmp` prüfen.
 - Für INT-02: Intervall auf 15 min setzen, AnzeigeTask durch Noahs DisplayTask ersetzen, `wetterLesen()` als Schnittstelle verwenden.
+
+## TimeTask (TIME-02)
+
+`Software/TimeTask/TimeTask.ino`, aufgebaut wie der WeatherTask (WlanTask, TimeTask, AnzeigeTask; gleiche Prioritäten).
+
+- Der TimeTask wartet, bis das WLAN einmal verbunden ist, startet dann einmalig SNTP mit `configTzTime()` (CET/CEST wie TIME-01) und setzt das Abgleichintervall mit `sntp_set_sync_interval()` auf 60 min (Core-Standard `CONFIG_LWIP_SNTP_UPDATE_DELAY` = 3 h). SNTP gleicht im Hintergrund ab; jeder Abgleich wird über `sntp_set_time_sync_notification_cb()` gezählt.
+- Danach liest er alle 250 ms nur die interne Uhr (`getLocalTime(&t, 0)`, kein Netzwerk, wartet nie) und schreibt `struct UhrzeitDaten` (gültig, `struct tm` inkl. Sommerzeit-Flag, Anzahl Abgleiche, Zeitpunkt des letzten Abgleichs) unter Mutex.
+- Schnittstelle für Noahs DisplayTask: `uhrzeitLesen(UhrzeitDaten&)` liefert eine Kopie. Fällt das WLAN aus, läuft die Uhr intern weiter; der nächste Abgleich erfolgt automatisch.

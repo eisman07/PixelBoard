@@ -1,6 +1,6 @@
 # PixelBoard Kanban
 
-Stand: 10.11.2026 (Clemens: NET-01/02, TIME-01, WEATHER-01–04 erledigt). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
+Stand: 10.11.2026 (Clemens: NET-01/02, TIME-01/02, WEATHER-01–04 erledigt; offen CLOUD-01). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
 
 ## Team
 
@@ -62,7 +62,7 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), erstes X
 | WEATHER-02 | Wetter Standalone-Test | Clemens | 06.10.2026 | NET-01, WEATHER-01 | DONE (2026-11-10) |
 | CLOUD-01 | Google-Sheets-Anbindung testen | Clemens | 06.10.2026 | NET-01 | TODO |
 | WEATHER-03 | Wetterdaten sauber parsen | Clemens | 09.10.2026 | WEATHER-02 | DONE (2026-11-10) |
-| TIME-02 | TimeTask | Clemens | 13.10.2026 | TIME-01, NET-02 | TODO |
+| TIME-02 | TimeTask | Clemens | 13.10.2026 | TIME-01, NET-02 | DONE (2026-11-10) |
 | WEATHER-04 | WeatherTask | Clemens | 13.10.2026 | WEATHER-03, NET-02 | DONE (2026-11-10) |
 | SENSOR-01 | DHT22 Datenpin bestätigen | Koray | 02.10.2026 | – | TODO |
 | SENSOR-02 | DHT22 Standalone-Test | Koray | 02.10.2026 | SENSOR-01 | TODO |
@@ -322,7 +322,7 @@ Die Serverantwort robust auswerten.
 **Verantwortlich:** Clemens  
 **Deadline:** 13.10.2026  
 **Abhängigkeiten:** TIME-01, NET-02  
-**Status:** TODO
+**Status:** DONE – `Software/TimeTask/`, auf ESP32 getestet (2026-11-10, `docs/TESTS.md`)
 
 #### Beschreibung
 
@@ -599,3 +599,4 @@ Das Gesamtsystem auf echter Hardware testen: Uhr, Wetter, Sensor, Google Sheets,
 | WEATHER-03: Robuster Wetter-Parser, 24 Host-Tests bestanden (10.11.2026) | `Software/Weather_Test/WetterParser.h`, `Software/tests/test_wetterparser.cpp` |
 | NET-02: Nicht blockierender WLAN-Reconnect mit wachsender Wartezeit, 17 Host-Tests + Hardwaretest (10.11.2026) | `Software/WLAN_Reconnect/`, `docs/TESTS.md` |
 | WEATHER-04: WeatherTask (FreeRTOS) mit Mutex-geschützten Wetterdaten, Ausfall blockiert Anzeige nicht (10.11.2026) | `Software/WeatherTask/`, `docs/TESTS.md` |
+| TIME-02: TimeTask (FreeRTOS), Uhrzeit per Mutex für andere Tasks, NTP-Abgleich nur alle 60 min (10.11.2026) | `Software/TimeTask/`, `docs/TESTS.md` |
