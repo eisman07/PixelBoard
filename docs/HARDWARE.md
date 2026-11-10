@@ -41,6 +41,11 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 - Jedes Panel hat einen eigenen Datenpin: oberes Panel GPIO 25, unteres Panel GPIO 26.
 - DHT22 zur Messung von Temperatur und Luftfeuchtigkeit ist Teil der Projekt-Hardware.
 
+### LED-Anzeigetest (2026-11-10)
+
+- **Bestätigt:** Ein einzelnes 8×32-Panel zeigte den Text „PIXEL“ mit `Software/LedMatrix/LedMatrix.ino`; Dateneingang an GPIO 25. Der Nutzer bestätigte die Anzeige nach erfolgreichem Upload.
+- **Noch nicht geprüft:** Zweites Panel an GPIO 26, Panelübergang und vollständige 32×16-Matrix. Die genaue Versorgung und die Farbreihenfolge bleiben UNKNOWN.
+
 ## Unbekannt
 
 - `UNKNOWN`: ADC-Auflösung und Wertebereich.

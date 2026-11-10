@@ -1,5 +1,19 @@
 # Tests
 
+## LED-Schrift (2026-11-10)
+
+- **Ausgeführt und bestanden:** Host-Test `g++ -std=c++11 -Wall -Wextra -Wpedantic -I../LedMatrix test_ledtext.cpp -o /tmp/pixelboard_test_ledtext && /tmp/pixelboard_test_ledtext` im Verzeichnis `Software/tests`. Prüft das 3×5-Muster für `A`, Kleinbuchstaben-Umwandlung, Ziffern, Textposition, leeren/null Text und Ausgabe über `LedMatrix::xyZuIndex()`.
+- **Ausgeführt und bestanden:** Bestehender Host-Test `g++ -std=c++11 -Wall -Wextra -Wpedantic -I../LedMatrix test_ledmatrix.cpp -o /tmp/pixelboard_test_ledmatrix && /tmp/pixelboard_test_ledmatrix`.
+- **Ausgeführt und bestanden:** Arduino-IDE-Build mit ESP32 Dev Module und FastLED 3.10.9. Die Arduino-IDE meldete 346391 Byte Flash und 25264 Byte RAM.
+- **Ausgeführt und bestanden:** Upload auf `/dev/cu.usbserial-0001`; 346544 Byte geschrieben, Hash verifiziert.
+- **Ausgeführt und bestanden:** Nutzer bestätigte, dass „PIXEL“ auf einem einzelnen 8×32-Panel an GPIO 25 angezeigt wird.
+- **Nicht ausgeführt:** Test des zweiten Panels an GPIO 26 und Prüfung der vollständigen 32×16-Geometrie einschließlich Panelübergang.
+
+## LED-Hardwareadapter und Demo (2026-11-10)
+
+- `Software/LedMatrix/LedDisplay.cpp` bindet FastLED an GPIO 25/26 an und stellt `setPixel(x, y, farbe)` über `LedMatrix::xyZuIndex()` bereit. `Software/LedMatrix/LedMatrix.ino` verwendet für den Einzelpanel-Test nur GPIO 25 und zeichnet „PIXEL“ weiss zentriert auf 8×32 Pixel.
+- **Fehlgeschlagene Vorversuche:** Mehrere Uploads brachen zunächst mit `Packet content transfer stopped` bzw. `exit status 2` ab. Der erfolgreiche Upload gelang bei 115200 Baud, nachdem BOOT während der IDE-Anzeige „Connecting…“ gedrückt gehalten wurde.
+
 ## Baugruppe aus PR #6 (2026-11-03)
 
 - **Ausgeführt und bestanden:** `Hardware/Pixelboard/pixelboard.asm` byteweise identisch mit `origin/pr/6:Hardware/Pixelboard/pixelboard.asm` aus `0351b67` (SHA-256 `c2059feb…`). Diff gegen main: nur diese CAD-Datei geändert. Alle 10 enthaltenen Bauteilnamen als `.prt` in `Hardware/Pixelboard/` getrackt.
