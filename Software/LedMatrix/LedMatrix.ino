@@ -3,23 +3,15 @@
 #include "LedScroller.h"
 #include "LedText.h"
 
-// Auf true lassen, solange nur ein Panel angeschlossen ist. Fuer die
-// vollstaendige 32x16-Matrix auf false setzen und beide Panels verbinden.
-static const bool EINZELPANEL_TEST = false;
+// Beide Panels sind einzeln an GPIO 25 und GPIO 26 angeschlossen.
 static const char LAUFTEXT[] = "PIXELBOARD";
 static const unsigned long SCHRITT_INTERVALL_MS = 100;
 static LedScroller::Laufschrift lauftext;
 
 void setup() {
-  const int displayHoehe = EINZELPANEL_TEST ? LedMatrix::PANEL_HOEHE : LedMatrix::HOEHE;
+  LedDisplay::begin();
+  const int displayHoehe = LedMatrix::HOEHE;
   const int textY = (displayHoehe - LedText::ZEICHEN_HOEHE) / 2;
-
-  if (EINZELPANEL_TEST) {
-    LedDisplay::beginSinglePanel();
-  } else {
-    LedDisplay::begin();
-  }
-
   lauftext.starte(LAUFTEXT, displayHoehe, textY, SCHRITT_INTERVALL_MS);
 }
 

@@ -6,7 +6,15 @@
 - **Ausgeführt und bestanden:** Regressionstests `test_ledtext.cpp` und `test_ledmatrix.cpp` mit denselben Compileroptionen.
 - **Ausgeführt und bestanden:** Arduino-IDE-Build für ESP32 Dev Module; die Laufschrift wurde auf den ESP32 geladen.
 - **Bestanden laut Nutzer:** „PIXELBOARD“ läuft auf beiden separat angeschlossenen 8×32-Panels (GPIO 25 und GPIO 26).
-- **Noch nicht ausgeführt:** Systematischer Test der Matrixecken, des Panelübergangs und der physischen LED-Orientierung.
+- **Noch nicht ausgeführt:** Systematischer Test der Matrixecken (LED-02); Panelübergang und physische LED-Orientierung sind im folgenden LED-01-Test bestätigt.
+
+## Physische LED-Matrix (LED-01, 2026-11-10)
+
+- **Ausgeführt:** Hardwarediagnose leuchtete LED 0 rot und LED 1 grün auf jedem Panel.
+- **Bestanden laut Nutzer:** Auf beiden Panels liegt LED 0 oben links und LED 1 direkt darunter. Beide Panels sind gleich ausgerichtet; die frühere Annahme einer 180°-Drehung des unteren Panels wurde verworfen.
+- **Bestanden laut Nutzer:** Nach Anpassung von `LedMatrix::xyZuIndex()` läuft „PIXELBOARD“ aufrecht über beide Panels; die zusammengesetzte Anordnung ist 32×16.
+- **Ausgeführt und bestanden:** Host-Tests `test_ledmatrix.cpp` und `test_ledscroller.cpp` nach der Mappingkorrektur.
+- **Noch offen (LED-02):** Einzelne Eckpixel und die XY-Zuordnung am Panelübergang systematisch prüfen.
 
 ## LED-Schrift (2026-11-10)
 
@@ -15,7 +23,7 @@
 - **Ausgeführt und bestanden:** Arduino-IDE-Build mit ESP32 Dev Module und FastLED 3.10.9. Die Arduino-IDE meldete 346391 Byte Flash und 25264 Byte RAM.
 - **Ausgeführt und bestanden:** Upload auf `/dev/cu.usbserial-0001`; 346544 Byte geschrieben, Hash verifiziert.
 - **Ausgeführt und bestanden:** Nutzer bestätigte, dass „PIXEL“ auf einem einzelnen 8×32-Panel an GPIO 25 angezeigt wird.
-- **Nicht ausgeführt:** Test des zweiten Panels an GPIO 26 und Prüfung der vollständigen 32×16-Geometrie einschließlich Panelübergang.
+- **Bei diesem früheren Texttest nicht ausgeführt:** Test des zweiten Panels und der vollständigen Geometrie; dies wurde später im LED-01-Hardwaretest nachgeholt. Der systematische Eckpixel-/Mappingtest bleibt LED-02.
 
 ## LED-Hardwareadapter und Demo (2026-11-10)
 

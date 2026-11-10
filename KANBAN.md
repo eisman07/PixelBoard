@@ -1,6 +1,6 @@
 # PixelBoard Kanban
 
-Stand: 29.09.2026. Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
+Stand: 10.11.2026. Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
 
 ## Team
 
@@ -33,7 +33,7 @@ Zusätzliche Regeln:
 
 ## Aktueller Stand
 
-Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED-Mapping mit bestandenem Host-Test, FastLED-Adapter, zentrale `setPixel`-Schnittstelle, 3×5-Schrift und nicht-blockierende Laufschrift sind vorhanden. Der Nutzer bestätigte am 10.11.2026 die Laufschrift „PIXELBOARD“ auf beiden separat an GPIO 25 und GPIO 26 angeschlossenen 8×32-Panels. Offen bleiben die vollständige Prüfung der 32×16-Geometrie und der Lage von LED 0 sowie der DHT22-Datenpin. Außerdem fehlen weiterhin Netzwerk, Sensor, Cloud und Snake.
+Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED-Mapping mit bestandenem Host-Test, FastLED-Adapter, zentrale `setPixel`-Schnittstelle, 3×5-Schrift und nicht-blockierende Laufschrift sind vorhanden. Am 10.11.2026 wurden auf beiden 8×32-Panels LED 0 oben links und LED 1 darunter bestätigt; beide Panels sind gleich ausgerichtet. Die korrigierte Laufschrift läuft aufrecht über den Übergang der 32×16-Matrix. Offen bleibt der systematische XY-Eckpixeltest (LED-02) sowie der DHT22-Datenpin. Außerdem fehlen weiterhin Netzwerk, Sensor, Cloud und Snake.
 
 ### Phasen
 
@@ -48,7 +48,7 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED
 
 | ID | Aufgabe | Entwickler | Deadline | Abhängigkeiten | Status |
 |---|---|---|---|---|---|
-| LED-01 | Physische LED-Matrix verifizieren | Noah | 02.10.2026 | – | TODO |
+| LED-01 | Physische LED-Matrix verifizieren | Noah | 02.10.2026 | – | Erledigt – LED 0/1 und gleiche Ausrichtung beider Panels an Hardware bestätigt; korrigierte Laufschrift läuft über beide Panels |
 | LED-02 | XY-Mapping auf Hardware verifizieren | Noah | 02.10.2026 | LED-01 | TODO |
 | LED-03 | FastLED integrieren | Noah | 06.10.2026 | LED-02 | Erledigt – Laufschrift auf beiden Panels an GPIO 25/26 laut Nutzer erfolgreich getestet |
 | LED-04 | setPixel implementieren | Noah | 06.10.2026 | LED-03 | Erledigt – zentrale Schnittstelle implementiert und beim Einzelpaneltest verwendet |
@@ -87,11 +87,11 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED
 **Verantwortlich:** Noah  
 **Deadline:** 02.10.2026  
 **Abhängigkeiten:** Keine  
-**Status:** TODO
+**Status:** Erledigt – Nutzer bestätigte LED 0 links oben und LED 1 darunter auf beiden Panels; beide sind gleich ausgerichtet, und die 32×16-Laufschrift läuft aufrecht über den Panelübergang. Die frühere Angabe einer 180°-Drehung des unteren Panels war falsch.
 
 #### Beschreibung
 
-Beide 8×32-WS2812-Panels (oben GPIO 25, unten GPIO 26) an echter Hardware testen. Folgendes feststellen: die Position von LED 0, die Orientierung des oberen und des unteren Panels, welches Panel um 180° gedreht ist und ob die logische Gesamtmatrix 32×16 beträgt.
+Beide 8×32-WS2812-Panels (oben GPIO 25, unten GPIO 26) an echter Hardware testen. Folgendes feststellen: die Position von LED 0, die Orientierung des oberen und des unteren Panels, ob ein Panel um 180° gedreht ist und ob die logische Gesamtmatrix 32×16 beträgt.
 
 #### Definition of Done
 
@@ -121,7 +121,7 @@ Testpixel an (0,0), (31,0), (0,15) und (31,15) anzeigen. Zusätzlich den Überga
 **Verantwortlich:** Noah  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** LED-02  
-**Status:** TODO
+**Status:** Erledigt – Ausgabe auf beiden separat angeschlossenen Panels an GPIO 25 und GPIO 26 in Betrieb.
 
 #### Beschreibung
 
@@ -138,7 +138,7 @@ FastLED installieren und einbinden. Beide Panels über die bestätigten Pins mit
 **Verantwortlich:** Noah  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** LED-03  
-**Status:** TODO
+**Status:** Erledigt – zentrale Schnittstelle implementiert, host-getestet und bei den Hardwaretests verwendet.
 
 #### Beschreibung
 
@@ -156,7 +156,7 @@ Eine zentrale Schnittstelle `setPixel(x, y, color)` bereitstellen, die intern `L
 **Verantwortlich:** Noah  
 **Deadline:** 09.10.2026  
 **Abhängigkeiten:** LED-04  
-**Status:** TODO
+**Status:** Erledigt – 3×5-Schrift und „PIXEL“ auf einem Panel getestet; eigene Schrift dokumentiert.
 
 #### Beschreibung
 
@@ -173,7 +173,7 @@ Kleine Zeichen und Zahlen über das zentrale XY-System darstellen. Vorher entsch
 **Verantwortlich:** Noah  
 **Deadline:** 09.10.2026  
 **Abhängigkeiten:** LED-05  
-**Status:** TODO
+**Status:** Erledigt – nicht-blockierende, einstellbare Laufschrift; Host-Tests bestanden und auf beiden Panels laut Nutzer getestet.
 
 #### Beschreibung
 
