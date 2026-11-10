@@ -12,4 +12,7 @@ Projektregeln und Struktur stehen in `AGENTS.md` (gemeinsam mit anderen Agenten 
 - Quelle der Wahrheit: Aufgaben → `KANBAN.md`, Hardware → `docs/HARDWARE.md`, Tests → `docs/TESTS.md`. `STATUS.md` fasst nur den eigenen Stand zusammen und verweist dorthin.
 - Clemens ist laut `KANBAN.md` Dev 2: Network / Time / Weather (+ CLOUD-01 Google Sheets).
 - WLAN-Zugangsdaten und API-Schlüssel nie ins Repository (laut `KANBAN.md`, NET-01/WEATHER-01).
+- ESP32 kompilieren/hochladen mit CPU 160 MHz: `"/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli" compile --fqbn esp32:esp32:esp32:CPUFreq=160 --upload -p /dev/cu.usbserial-0001 <Sketch-Ordner>` (240 MHz ist auf dem Board fehlerhaft, `docs/HARDWARE.md`).
+- Host-Test WLAN-Reconnect: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../WLAN_Reconnect test_wlanreconnect.cpp -o test_wlanreconnect && ./test_wlanreconnect`
+- Host-Test Wetter-Parser: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../Weather_Test test_wetterparser.cpp -o test_wetterparser && ./test_wetterparser`
 - Host-Test LED-Mapping: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../LedMatrix test_ledmatrix.cpp -o test_ledmatrix && ./test_ledmatrix`

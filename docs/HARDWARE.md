@@ -37,9 +37,25 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 
 - 2 × WS2812-Panels mit je 8 × 32 LEDs (Quelle: `Software/Mitschrift.docx`).
 - LEDs innerhalb eines Panels vertikal im Zickzack-Muster verschaltet.
-- Die beiden Panels sind um 180° zueinander verdreht.
+- **Hardwaretest 2026-11-10:** Beide Panels sind gleich ausgerichtet; bei beiden sitzt LED 0 oben links und LED 1 direkt darunter. Eine frühere Dokumentationsangabe, das untere Panel sei um 180° gedreht, war falsch.
 - Jedes Panel hat einen eigenen Datenpin: oberes Panel GPIO 25, unteres Panel GPIO 26.
 - DHT22 zur Messung von Temperatur und Luftfeuchtigkeit ist Teil der Projekt-Hardware.
+
+### CPU-Takt des ESP32-Boards (2026-11-10, Clemens)
+
+- Chip laut `esptool`: ESP32-D0WD-V3 (revision v3.1), Quarz 40 MHz.
+- **Mit der Standard-Einstellung „CPU Frequency: 240 MHz“ läuft die CPU real nur mit 80 MHz** (gemessen über den CPU-Zykluszähler `CCOUNT` gegen `esp_timer`), `getCpuFrequencyMhz()` meldet trotzdem 240. Folge: Der FreeRTOS-Tick läuft 3× zu langsam – `vTaskDelay`/`vTaskDelayUntil` (und `delay()`) dauern 3× so lang; `millis()` stimmt (mit Mac-Uhr verglichen).
+- **Mit 160 MHz und 80 MHz stimmt alles** (CCOUNT = eingestellter Takt, 200 Ticks in 200 ms).
+- **Regel: Board immer mit „CPU Frequency: 160 MHz“ kompilieren** (Arduino IDE: Werkzeuge → CPU Frequency; `arduino-cli`: `--fqbn esp32:esp32:esp32:CPUFreq=160`). Betrifft alle FreeRTOS-Tasks im Team (DisplayTask, SnakeTask, …).
+- `UNBEKANNT`: Warum 240 MHz nicht greift (Chip-Variante/eFuse oder Board). Ob dasselbe Board beim FreeRTOS-A/B/C-Test verwendet wurde: `UNBEKANNT`.
+- USB-Versorgung: Ein ungeeignetes USB-Kabel löste beim Einschalten des WLAN Brownout-Neustarts aus; mit anderem Kabel direkt am Mac behoben (`docs/TESTS.md`, NET-01).
+
+### LED-Anzeigetest (2026-11-10)
+
+- **Bestätigt:** Ein einzelnes 8×32-Panel zeigte den Text „PIXEL“ mit `Software/LedMatrix/LedMatrix.ino`; Dateneingang an GPIO 25. Der Nutzer bestätigte die Anzeige nach erfolgreichem Upload.
+- **Bestätigt laut Nutzer (2026-11-10):** Die Laufschrift „PIXELBOARD“ wird mit beiden separat angeschlossenen Panels angezeigt; oberes Panel an GPIO 25, unteres Panel an GPIO 26. Der Test belegt die Ausgabe über beide Kanäle.
+- **Bestätigt laut Nutzer (2026-11-10):** Diagnose markiert bei beiden Panels LED 0 oben links und LED 1 darunter. Nach Entfernen der zuvor angenommenen 180°-Drehung läuft „PIXELBOARD“ aufrecht und durchgehend über beide Panels; die logische Anordnung ist 32×16.
+- **Noch nicht geprüft:** Systematischer Test der vier Matrixecken. Die genaue Versorgung und die Farbreihenfolge bleiben UNKNOWN.
 
 ## Unbekannt
 
@@ -48,7 +64,4 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 - `UNKNOWN`: Weitere elektrische Eigenschaften des Joystick-Moduls und seiner Potentiometer.
 - `UNKNOWN`: Orientierung und physische Richtung der Achsen. Die aktuelle Aufgabe verlangt keine Achseninvertierung.
 - `TODO`: GPIO 13 als Datenpin des DHT22 ist noch nicht bestätigt.
-- `TODO`: Physische Position von LED 0 am oberen Panel (links/rechts, oben/unten). `Software/LedMatrix/LedMatrix.h` verwendet dafür Platzhalter.
-- `TODO`: Bestätigen, dass die Panels mit der 32-LED-Seite waagrecht montiert sind (logische Matrix 32 × 16).
-- `TODO`: Bestätigen, welches der beiden Panels das gedrehte ist (derzeit angenommen: unteres).
 - `UNKNOWN`: Farbreihenfolge der WS2812 (z. B. GRB) und Stromversorgung der Panels.

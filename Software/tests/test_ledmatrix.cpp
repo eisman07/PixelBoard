@@ -1,6 +1,6 @@
 // Host-Test für LedMatrix.h (ohne Hardware):
 //   g++ -std=c++11 -Wall -Wextra -I../LedMatrix test_ledmatrix.cpp -o test_ledmatrix && ./test_ledmatrix
-// Erwartete Werte gelten für die Platzhalter LED0_RECHTS = false, LED0_UNTEN = false.
+// Erwartete Werte gelten für LED 0 oben links und LED 1 darunter auf beiden Panels.
 #include <stdio.h>
 #include "LedMatrix.h"
 
@@ -23,11 +23,11 @@ int main() {
   pruefe(31, 0, 255);   // Spalte 31 ungerade -> oben ist das Ende
   pruefe(31, 7, 248);
 
-  // Übergang oberes/unteres Panel und 180°-Drehung
-  pruefe(31, 15, 256);  // LED 0 des unteren Panels liegt rechts unten
-  pruefe(31, 8, 263);
-  pruefe(0, 8, 504);    // linke obere Ecke des unteren Panels = Spalte 31, ungerade
-  pruefe(0, 15, 511);   // (0, maxY) = letzte LED des unteren Panels
+  // Übergang oberes/unteres Panel; beide Panels sind gleich ausgerichtet.
+  pruefe(0, 8, 256);    // LED 0 des unteren Panels liegt links oben
+  pruefe(0, 15, 263);
+  pruefe(31, 8, 511);
+  pruefe(31, 15, 504);
 
   // Grenzen
   pruefe(-1, 0, LedMatrix::UNGUELTIG);

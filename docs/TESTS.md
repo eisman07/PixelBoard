@@ -1,5 +1,100 @@
 # Tests
 
+## CLOUD-01 Google-Sheets-Anbindung (2026-11-10)
+
+- **Ausgeführt und bestanden:** Web-App (Einrichtung `docs/SHEETS.md`) per `curl` (GET) vom Mac: `{"ok":true,"text":"PixelBoard-Empfaenger bereit"}`.
+- **Ausgeführt und bestanden:** `Software/Sheets_Test/` kompiliert ohne Warnungen (`CPUFreq=160`, 1033728 Bytes = 78 % Flash). Testwerte ohne DHT22: laufende Nummer, WLAN-RSSI, Laufzeit.
+- **Ausgeführt, fehlgeschlagen → behoben:** Automatischer Redirect des `HTTPClient` (POST → 302 → GET an `script.googleusercontent.com`) lieferte HTTP 400 (Debug-Ausgabe `DebugLevel=debug`). Jetzt eigene GET-Anfrage an die `Location`-Adresse. VERMUTUNG: Die zwei Sendungen mit HTTP 400 (ca. 17:38 und 17:41) wurden trotzdem gespeichert, da das Skript beim 302 bereits gelaufen ist.
+- **Ausgeführt, Befund → behoben:** Erste Sendung direkt nach dem WLAN-Verbinden scheiterte in 3 von 3 Läufen („DNS Failed“, WLAN riss kurz ab, HTTP −1). Sketch wiederholt bei Verbindungsfehler einmal nach 5 s → danach „2. Versuch: OK (HTTP 200)“.
+- **Ausgeführt und bestanden:** Sendungen Nr. 2–5 (17:44–17:47) und Nr. 1 im letzten Lauf (18:03): jeweils „OK (HTTP 200)“, d. h. das Skript hat nach `appendRow` `{"ok":true}` gemeldet; Dauer je Sendung ca. 5–6 s.
+- **Ausstehend:** Sichtprüfung der Zeilen im Tabellenblatt `test` durch den Nutzer.
+
+## TIME-02 TimeTask (2026-11-10)
+
+- **Ausgeführt und bestanden:** `Software/TimeTask/` kompiliert ohne Warnungen (`esp32:esp32:esp32:CPUFreq=160`, 924041 Bytes = 70 % Flash); `cmp` der Kopie `WlanReconnect.h` gegen `Software/WLAN_Reconnect/`: identisch.
+- **Ausgeführt und bestanden:** Ohne erreichbaren Hotspot lief die Anzeige lückenlos jede Sekunde mit „--:--:-- (noch keine Zeit)“ (59 bzw. 141 Zeilen, laufende Nummer ohne Lücke), WLAN-Wartezeiten 2/4/8/16/30 s.
+- **Ausgeführt und bestanden:** Nach Einschalten des Hotspots: „SNTP gestartet, Abgleich alle 60 min“, 4 s später „NTP-Abgleich Nr. 1“, danach korrekte Zeit „10.11.2026 14:50:09 CET“. In 61 s (Lauf 1) bzw. 16 s (Lauf 2) genau **ein** NTP-Abgleich → kein unnötiges Polling; die Zeit läuft aus der internen Uhr weiter.
+- **Ausgeführt, Befund → angepasst:** Anzeige lag gegenüber der Mac-Uhr (Empfangszeit der Zeile) ca. 1 s zurück, weil der TimeTask nur 1×/s schrieb. TimeTask-Takt auf 250 ms erhöht; danach Abweichung weiter unter 1 s (Anzeige liest kurz nach dem Sekundenwechsel, Wert bis 250 ms alt + ca. 90 ms Übertragung bei 9600 Baud). Für eine Anzeige mit Sekunden ausreichend.
+- **Nicht ausgeführt:** Zweiter NTP-Abgleich nach 60 min, Verhalten über einen Sommerzeit-Wechsel (Regel nur am Mac geprüft, siehe TIME-01).
+
+## WEATHER-04 WeatherTask (2026-11-10)
+
+- **Ausgeführt und bestanden:** `Software/WeatherTask/` kompiliert ohne Warnungen (`esp32:esp32:esp32:CPUFreq=160`, 1038612 Bytes = 79 % Flash). `cmp` der kopierten Header gegen `Software/WLAN_Reconnect/WlanReconnect.h` und `Software/Weather_Test/WetterParser.h`: identisch.
+- **Ausgeführt, fehlgeschlagen → behoben (Lauf 1, 240 MHz):** (a) AnzeigeTask lief nur alle 3 s statt 1 s, laufende Nummer ohne Lücken → Task wirklich zu langsam, Ursache siehe `docs/HARDWARE.md` (CPU real 80 MHz bei Einstellung 240 MHz). (b) Ein Abruf hing ca. 2 min, als der Hotspot wegfiel; Ursache: TLS-Handshake-Timeout im Core 3.3.8 standardmäßig 120 s (`NetworkClientSecure.cpp`). Behoben mit `setHandshakeTimeout(10)`. Auch in Lauf 1 lief die Anzeige während des hängenden Abrufs weiter.
+- **Ausgeführt und bestanden (Lauf 2/3, 160 MHz, Mac-Zeitstempel je Zeile):** Anzeige exakt jede Sekunde (202 Zeilen, laufende Nummer lückenlos); periodischer Abruf im 60-s-Takt (Abrufe bei 305 s und 366 s Laufzeit); Hotspot aus → WLAN-Verlust bei ca. 111 s erkannt, Abruf meldet sofort „kein WLAN“ und versucht es alle 20 s, WLAN-Wartezeiten 2/4/8/16/30 s auf Hardware beobachtet; Hotspot an → wieder verbunden, neuer Wert 11,2 °C nach ca. 85 s Ausfall. Alter Wert blieb während des Ausfalls in der Anzeige (mit wachsendem Alter).
+- **Nicht ausgeführt:** Ausfall genau während eines laufenden HTTPS-Abrufs mit dem neuen 10-s-Handshake-Timeout (in Lauf 3 war der Verlust vor dem Abruf schon erkannt). Abrufintervall im Test 60 s statt der für den Endstand vorgesehenen 15 min.
+
+## NET-02 WLAN-Reconnect (2026-11-10)
+
+- **Ausgeführt und bestanden:** Host-Test `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../WLAN_Reconnect test_wlanreconnect.cpp -o test_wlanreconnect && ./test_wlanreconnect` → „Alle 17 Tests bestanden“. Abgedeckt: Start ohne Netz, Verlust → sofortiger Versuch, Timeout 10 s, Wartezeiten 2/4/8/16/30/30 s, Rücksetzen nach Erfolg, Rückkehr während Wartezeit, `millis()`-Überlauf.
+- **Ausgeführt und bestanden:** `Software/WLAN_Reconnect/` kompiliert ohne Warnungen (889416 Bytes = 67 % Flash), auf ESP32 mit Handy-Hotspot, 4-min-Mitschnitt. Zwei Unterbrechungen (Hotspot aus/an): Verlust bei 18,4 s bzw. 125,5 s erkannt, erster Versuch nach 10 s abgebrochen (Status 1), zweiter Versuch nach 2 s Pause erfolgreich – wieder verbunden nach 15,9 s bzw. 15,6 s (gleiche IP). Herzschlag lief durchgehend alle 2 s mit ca. 460 000–485 000 loop-Durchläufen je Intervall, auch ohne WLAN → kein blockierender Code.
+- **Nicht auf Hardware beobachtet:** Wartezeiten > 2 s (Unterbrechungen waren kürzer; nur im Host-Test geprüft). Danach nur Reihenfolge der seriellen Meldungen geändert („Verbindung verloren!“ vor „Versuch …“), neu kompiliert und hochgeladen, nicht erneut mitgeschnitten.
+
+## WEATHER-03 Robustes Parsen (2026-11-10)
+
+- **Ausgeführt und bestanden:** Host-Test `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../Weather_Test test_wetterparser.cpp -o test_wetterparser && ./test_wetterparser` → „Alle 24 Tests bestanden“, ohne Compiler-Warnungen. Abgedeckt: echte Antwort, negative/ganze Zahlen, Leerzeichen, `nullptr`/leer, HTML statt JSON, API-Fehler `{"error":true}`, fehlendes/abgeschnittenes `current`, Temperatur nur in `current_units`/anderem Objekt, `null`/Text/Zahl mit Müll, unplausible Werte (999, −273,15, 1e999). Bei Fehlern bleibt der Ausgabewert unverändert.
+- **Ausgeführt und bestanden:** `Software/Weather_Test/` mit `WetterParser.h` kompiliert ohne Warnungen (1038920 Bytes = 79 % Flash), auf ESP32: „Aussentemperatur: 11.8 °C“.
+- **Nicht ausgeführt:** Fehlerfälle auf dem ESP32 selbst (nur im Host-Test geprüft).
+
+## WEATHER-01/02 Wetter-API und Standalone-Test (2026-11-10)
+
+- **Ausgeführt und bestanden:** `curl` auf den Open-Meteo-Endpoint (siehe `docs/WEATHER_API.md`) vom Mac: JSON mit `current.temperature_2m` = 12.0 °C; HTTP-Variante liefert ebenfalls Status 200.
+- **Ausgeführt und bestanden:** `Software/Weather_Test/Weather_Test.ino` kompiliert ohne Warnungen (`--warnings all`, ESP32-Core 3.3.8, 1037304 Bytes = 79 % Flash), Upload auf ESP32.
+- **Ausgeführt und bestanden:** Serieller Monitor: vollständige JSON-Antwort und „Aussentemperatur: 12.0 °C“ (Messzeit 13:45), deckungsgleich mit dem `curl`-Wert.
+- **Nicht ausgeführt:** Fehlerfälle (kein WLAN, HTTP-Fehler, Antwort ohne `temperature_2m`) – Fehlerausgaben sind im Code vorhanden, robustes Parsen ist WEATHER-03. Startmeldungen nach dem Upload nicht mitgeschnitten (Monitor erst nach dem Start geöffnet).
+- Einschränkungen: TLS ohne Zertifikatsprüfung (`setInsecure()`); Standort Innsbruck ist `VERMUTUNG`.
+
+## TIME-01 NTP-Standalone-Test (2026-11-10)
+
+- **Ausgeführt und bestanden:** `Software/NTP_Test/NTP_Test.ino` kompiliert ohne Warnungen (`--warnings all`, ESP32-Core 3.3.8), Upload auf ESP32.
+- **Ausgeführt und bestanden:** Serieller Monitor: „Tuesday, 10.11.2026 13:37:49 CET (Sommerzeit: nein)“ jede Sekunde; Mac-Uhr zur selben Zeit 13:37:51 CET (Differenz = Auslese-Verzögerung). Zeit kommt per NTP (`pool.ntp.org`), keine fest kodierte Zeit.
+- **Ausgeführt, fehlgeschlagen → behoben:** Erster Lauf meldete „FEHLER: Keine Zeit vom NTP-Server erhalten“ nach 10 s, Zeit kam kurz danach. Timeout auf 30 s erhöht; Startmeldungen des zweiten Laufs nicht mitgeschnitten, Zeitausgabe korrekt.
+- **Ausgeführt und bestanden (Host):** POSIX-Regel `CET-1CEST,M3.5.0,M10.5.0/3` mit macOS `date` an den Umstellzeitpunkten 2026 geprüft (29.03. 01:59:59 CET → 03:00:00 CEST, 25.10. 02:59:59 CEST → 02:00:00 CET, 01.07. CEST). Auf dem ESP32 nur Winterzeit beobachtet.
+- Annahme: Zeitzone Österreich (CET/CEST) – nicht in den Anforderungen festgelegt.
+
+## NET-01 WLAN-Standalone-Test (2026-11-10)
+
+- **Ausgeführt und bestanden:** `arduino-cli compile --fqbn esp32:esp32:esp32 --warnings all` (CLI aus Arduino IDE, ESP32-Core 3.3.8) für `Software/WLAN_Test/WLAN_Test.ino` mit Platzhalter-`secrets.h` aus der Vorlage: keine Warnungen, 890628 Bytes (67 %) Flash.
+- **Ausgeführt und bestanden:** `git check-ignore Software/WLAN_Test/secrets.h` → ignoriert durch `.gitignore`.
+- **Ausgeführt und bestanden:** Upload auf ESP32 über `/dev/cu.usbserial-0001` (Hash verifiziert).
+- **Ausgeführt, fehlgeschlagen:** Verbindung mit Hotspot (erste, nicht existierende SSID) – wiederholt „FEHLER nach 15000 ms: Getrennt (Status 6)“; Fehlererkennung funktioniert, Ursache `UNBEKANNT` (VERMUTUNG: Hotspot nicht aktiv/sichtbar oder nicht 2,4 GHz).
+- **Ausgeführt, fehlgeschlagen (2026-11-10, Handy-Hotspot):** ESP32 startet in Schleife neu, „E BOD: Brownout detector was triggered“ direkt nach „NET-01 WLAN-Test gestartet“ (beim Einschalten des Funkmoduls). VERMUTUNG: USB-Stromversorgung (Kabel/Port/Hub) zu schwach.
+- **Ausgeführt, fehlgeschlagen:** Erneuter Versuch sowie Versuch mit `WiFi.setTxPower(WIFI_POWER_8_5dBm)` – Brownout bleibt (danach wieder entfernt). Beim ersten Lauf (nicht existierende SSID) trat kein Brownout auf; Unterschied `UNBEKANNT`.
+- **Ausgeführt, bestanden:** Mit neuem USB-Kabel direkt am Mac kein Brownout mehr (Ursache war Kabel/Versorgung). Netz-Scan liefert 10 Netze (2,4 GHz).
+- **Ausgeführt, fehlgeschlagen:** Hotspot nicht in der Scan-Liste → „Getrennt (Status 6)“. VERMUTUNG: Hotspot nicht aktiv oder nicht im 2,4-GHz-Band.
+- **Ausgeführt und bestanden (2026-11-10):** Nach Aktivieren des Handy-Hotspots (2,4 GHz) Serieller Monitor: „Status: VERBUNDEN, IP 172.20.10.2, -44 dBm“ alle 5 s, stabil. Fehlerfall (Netz nicht verfügbar) zuvor erkannt und gemeldet („FEHLER … Getrennt (Status 6)“, neuer Versuch).
+- **Nicht ausgeführt:** Fehlerfall mit sichtbarem Netz und falschem Passwort. Hinweis: ESP32-Core 3.3.8 meldet nicht gefundene SSID als Status 6 „Getrennt“, nicht als „SSID nicht gefunden“.
+
+## Laufschrift (2026-11-10)
+
+- **Ausgeführt und bestanden:** Host-Test `g++ -std=c++11 -Wall -Wextra -Wpedantic -I../LedMatrix test_ledscroller.cpp -o /tmp/pixelboard_test_ledscroller && /tmp/pixelboard_test_ledscroller` im Verzeichnis `Software/tests`. Prüft Start/Stop, Eintritt am Rand, Pixelintervall, Weiterscrollen und ungültige Eingaben.
+- **Ausgeführt und bestanden:** Regressionstests `test_ledtext.cpp` und `test_ledmatrix.cpp` mit denselben Compileroptionen.
+- **Ausgeführt und bestanden:** Arduino-IDE-Build für ESP32 Dev Module; die Laufschrift wurde auf den ESP32 geladen.
+- **Bestanden laut Nutzer:** „PIXELBOARD“ läuft auf beiden separat angeschlossenen 8×32-Panels (GPIO 25 und GPIO 26).
+- **Noch nicht ausgeführt:** Systematischer Test der Matrixecken (LED-02); Panelübergang und physische LED-Orientierung sind im folgenden LED-01-Test bestätigt.
+
+## Physische LED-Matrix (LED-01, 2026-11-10)
+
+- **Ausgeführt:** Hardwarediagnose leuchtete LED 0 rot und LED 1 grün auf jedem Panel.
+- **Bestanden laut Nutzer:** Auf beiden Panels liegt LED 0 oben links und LED 1 direkt darunter. Beide Panels sind gleich ausgerichtet; die frühere Annahme einer 180°-Drehung des unteren Panels wurde verworfen.
+- **Bestanden laut Nutzer:** Nach Anpassung von `LedMatrix::xyZuIndex()` läuft „PIXELBOARD“ aufrecht über beide Panels; die zusammengesetzte Anordnung ist 32×16.
+- **Ausgeführt und bestanden:** Host-Tests `test_ledmatrix.cpp` und `test_ledscroller.cpp` nach der Mappingkorrektur.
+- **Noch offen (LED-02):** Einzelne Eckpixel und die XY-Zuordnung am Panelübergang systematisch prüfen.
+
+## LED-Schrift (2026-11-10)
+
+- **Ausgeführt und bestanden:** Host-Test `g++ -std=c++11 -Wall -Wextra -Wpedantic -I../LedMatrix test_ledtext.cpp -o /tmp/pixelboard_test_ledtext && /tmp/pixelboard_test_ledtext` im Verzeichnis `Software/tests`. Prüft das 3×5-Muster für `A`, Kleinbuchstaben-Umwandlung, Ziffern, Textposition, leeren/null Text und Ausgabe über `LedMatrix::xyZuIndex()`.
+- **Ausgeführt und bestanden:** Bestehender Host-Test `g++ -std=c++11 -Wall -Wextra -Wpedantic -I../LedMatrix test_ledmatrix.cpp -o /tmp/pixelboard_test_ledmatrix && /tmp/pixelboard_test_ledmatrix`.
+- **Ausgeführt und bestanden:** Arduino-IDE-Build mit ESP32 Dev Module und FastLED 3.10.9. Die Arduino-IDE meldete 346391 Byte Flash und 25264 Byte RAM.
+- **Ausgeführt und bestanden:** Upload auf `/dev/cu.usbserial-0001`; 346544 Byte geschrieben, Hash verifiziert.
+- **Ausgeführt und bestanden:** Nutzer bestätigte, dass „PIXEL“ auf einem einzelnen 8×32-Panel an GPIO 25 angezeigt wird.
+- **Bei diesem früheren Texttest nicht ausgeführt:** Test des zweiten Panels und der vollständigen Geometrie; dies wurde später im LED-01-Hardwaretest nachgeholt. Der systematische Eckpixel-/Mappingtest bleibt LED-02.
+
+## LED-Hardwareadapter und Demo (2026-11-10)
+
+- `Software/LedMatrix/LedDisplay.cpp` bindet FastLED an GPIO 25/26 an und stellt `setPixel(x, y, farbe)` über `LedMatrix::xyZuIndex()` bereit. `Software/LedMatrix/LedMatrix.ino` verwendet für den Einzelpanel-Test nur GPIO 25 und zeichnet „PIXEL“ weiss zentriert auf 8×32 Pixel.
+- **Fehlgeschlagene Vorversuche:** Mehrere Uploads brachen zunächst mit `Packet content transfer stopped` bzw. `exit status 2` ab. Der erfolgreiche Upload gelang bei 115200 Baud, nachdem BOOT während der IDE-Anzeige „Connecting…“ gedrückt gehalten wurde.
+
 ## Baugruppe aus PR #6 (2026-11-03)
 
 - **Ausgeführt und bestanden:** `Hardware/Pixelboard/pixelboard.asm` byteweise identisch mit `origin/pr/6:Hardware/Pixelboard/pixelboard.asm` aus `0351b67` (SHA-256 `c2059feb…`). Diff gegen main: nur diese CAD-Datei geändert. Alle 10 enthaltenen Bauteilnamen als `.prt` in `Hardware/Pixelboard/` getrackt.

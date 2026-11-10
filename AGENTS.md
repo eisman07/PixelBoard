@@ -14,6 +14,13 @@ Dieses Projekt enthält eine Arduino-nahe C++-Klasse für einen ESP32-Joystick m
 - Testplanung und ausgeführte Prüfungen: `docs/TESTS.md`
 - Projektplanung und offene Aufgaben: `KANBAN.md`
 - FreeRTOS-Grundprogramm: `Software/FreeRTOS_ABC/FreeRTOS_ABC.ino`
+- WLAN-Standalone-Test (NET-01): `Software/WLAN_Test/WLAN_Test.ino` (Zugangsdaten in lokaler, ignorierter `secrets.h`; Vorlage `secrets.example.h`)
+- WLAN-Reconnect (NET-02): `Software/WLAN_Reconnect/` mit Logik `WlanReconnect.h` (Host-Test: `Software/tests/test_wlanreconnect.cpp`)
+- WeatherTask (WEATHER-04): `Software/WeatherTask/WeatherTask.ino` (FreeRTOS: WlanTask, WeatherTask, AnzeigeTask; Header-Kopien von `WlanReconnect.h`/`WetterParser.h`)
+- TimeTask (TIME-02): `Software/TimeTask/TimeTask.ino` (FreeRTOS: WlanTask, TimeTask, AnzeigeTask; Schnittstelle `uhrzeitLesen()`)
+- Google-Sheets-Anbindung (CLOUD-01): `Software/Sheets_Test/` (Sende-Funktion `SheetsClient.h`, Empfänger `apps_script.gs`); Einrichtung: `docs/SHEETS.md`
+- NTP-Standalone-Test (TIME-01): `Software/NTP_Test/NTP_Test.ino` (Zeitzone CET/CEST, eigene ignorierte `secrets.h`)
+- Wetter-Standalone-Test (WEATHER-02): `Software/Weather_Test/Weather_Test.ino`; robuster Parser (WEATHER-03): `Software/Weather_Test/WetterParser.h` (Host-Test: `Software/tests/test_wetterparser.cpp`); API-Festlegung (WEATHER-01): `docs/WEATHER_API.md`
 - Zentrales LED-XY-Mapping: `Software/LedMatrix/LedMatrix.h` (Host-Test: `Software/tests/test_ledmatrix.cpp`)
 - CAD-Vorbereitung, Hook-Einrichtung und PR-Prüfung: `docs/CAD_WORKFLOW.md` (Skript: `scripts/prepare_cad.py`, Tests: `scripts/tests/`)
 - Geprüfte Kollegenstände und offene CAD-Integrationsentscheidungen (Momentaufnahme): `docs/INTEGRATION_REVIEW.md`
@@ -21,6 +28,7 @@ Dieses Projekt enthält eine Arduino-nahe C++-Klasse für einen ESP32-Joystick m
 ## Arbeitsregeln
 
 - Vor Änderungen zuerst die relevanten Dateien unter `docs/` und den bestehenden Quellcode lesen.
+- ESP32 mit „CPU Frequency: 160 MHz“ kompilieren; bei 240 MHz sind auf dem Projektboard alle FreeRTOS-Zeiten 3× zu lang (`docs/HARDWARE.md`).
 - Keine Pins, ADC-Auflösung, Zielplattform oder elektrischen Eigenschaften annehmen. Unbekannte Angaben als `UNKNOWN` oder `TODO` dokumentieren.
 - Die vorhandene Unterscheidung zwischen kurzem und langem Tastendruck erhalten, sofern bestätigte Anforderungen nichts anderes verlangen.
 - Änderungen klein halten und bestehende Arduino-Konventionen des Projekts berücksichtigen.

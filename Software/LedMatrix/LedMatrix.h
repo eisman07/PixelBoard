@@ -7,6 +7,7 @@
 //
 // Logisches Koordinatensystem: (0, 0) = links oben, x nach rechts, y nach unten.
 // LED-Puffer: Index 0..255 = oberes Panel (GPIO 25), 256..511 = unteres Panel (GPIO 26).
+// Beide Panels starten laut Hardwaretest oben links und laufen in der ersten Spalte nach unten.
 // Mit FastLED z. B.:
 //   CRGB leds[LedMatrix::ANZAHL_LEDS];
 //   FastLED.addLeds<WS2812, 25, GRB>(leds, 0, LedMatrix::LEDS_PRO_PANEL);
@@ -15,7 +16,7 @@
 
 namespace LedMatrix {
 
-  // TODO: Bestätigen, dass die Panels mit der langen Seite (32 LEDs) waagrecht montiert sind.
+  // Beide Panels sind mit 32 LEDs waagrecht und 8 LEDs senkrecht montiert.
   const int PANEL_BREITE = 32;
   const int PANEL_HOEHE = 8;
   const int ANZAHL_PANELS = 2;   // übereinander: oben GPIO 25, unten GPIO 26
@@ -26,13 +27,12 @@ namespace LedMatrix {
   const int ANZAHL_LEDS = LEDS_PRO_PANEL * ANZAHL_PANELS;
   const int UNGUELTIG = -1;
 
-  // TODO: Physische Position von LED 0 am OBEREN Panel bestätigen (Blick auf die LED-Seite).
-  // Die Werte sind Platzhalter, NICHT an der Hardware geprüft.
-  // Das untere Panel ist um 180° gedreht, seine Lage folgt daraus automatisch.
+  // Am oberen und unteren Panel liegt LED 0 (Blick auf die LED-Seite) links oben.
+  // LED 1 liegt jeweils direkt darunter; durch Zickzack läuft die nächste Spalte zurück.
   const bool LED0_RECHTS = false;  // false: LED 0 in der linken Spalte
   const bool LED0_UNTEN = false;   // false: LED 0 in der oberen Zeile, erste Spalte läuft nach unten
 
-  // Index innerhalb eines Panels für panel-lokale Koordinaten in der Orientierung des oberen Panels.
+  // Index innerhalb eines Panels für panel-lokale Koordinaten.
   inline int panelIndex(int px, int py) {
     int spalte = LED0_RECHTS ? (PANEL_BREITE - 1 - px) : px;
     int zeile = LED0_UNTEN ? (PANEL_HOEHE - 1 - py) : py;
@@ -52,12 +52,6 @@ namespace LedMatrix {
     int panel = y / PANEL_HOEHE;
     int px = x;
     int py = y % PANEL_HOEHE;
-
-    // TODO: Bestätigen, dass das UNTERE Panel das um 180° gedrehte ist.
-    if (panel == 1) {
-      px = PANEL_BREITE - 1 - px;
-      py = PANEL_HOEHE - 1 - py;
-    }
 
     return panel * LEDS_PRO_PANEL + panelIndex(px, py);
   }

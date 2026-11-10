@@ -40,4 +40,54 @@ Das Testprogramm erzeugt einen `Joystick` für GPIO 14, 34 und 35. Tasterereigni
 
 ## LED-Matrix-Mapping
 
-`Software/LedMatrix/LedMatrix.h` ist die einzige Stelle, die die LED-Verkabelung kennt. `LedMatrix::xyZuIndex(x, y)` rechnet logische Koordinaten ((0,0) links oben, 32 × 16) in einen Index eines gemeinsamen Puffers um (0–255 oberes Panel, 256–511 unteres Panel) und berücksichtigt Zickzack und 180°-Drehung. Die Datei ist unabhängig von FastLED; ein späteres `setPixel(x, y, farbe)` schreibt `leds[xyZuIndex(x, y)]`. FastLED ist noch nicht installiert bzw. eingebunden.
+`Software/LedMatrix/LedMatrix.h` ist die einzige Stelle, die die LED-Verkabelung kennt. `LedMatrix::xyZuIndex(x, y)` rechnet logische Koordinaten ((0,0) links oben, 32 × 16) in einen Index eines gemeinsamen Puffers um (0–255 oberes Panel, 256–511 unteres Panel) und berücksichtigt das vertikale Zickzack. Hardwaretest am 10.11.2026 bestätigte für beide gleich ausgerichteten Panels LED 0 oben links und LED 1 darunter; für das untere Panel wird daher keine 180°-Drehung angewendet. `Software/LedMatrix/LedDisplay.cpp` bindet FastLED an die bestätigten Datenpins GPIO 25 und GPIO 26 an; `LedDisplay::setPixel(x, y, farbe)` nutzt ausschließlich `xyZuIndex()` und ignoriert ungültige Koordinaten. Die WS2812-Farbreihenfolge ist noch UNKNOWN; sie kann über `PIXELBOARD_LED_COLOR_ORDER` überschrieben werden. Der Demo-Text ist weiss und damit von der Kanalreihenfolge unabhängig.
+
+## LED-Schrift
+
+`Software/LedMatrix/LedText.h` enthält eine eigene 3×5-Bitmap-Schrift für A–Z, 0–9 und die Zeichen Leerzeichen, Bindestrich, Unterstrich, Punkt, Doppelpunkt, Ausrufezeichen und Fragezeichen. Kleinbuchstaben werden als Großbuchstaben dargestellt; unbekannte Zeichen erscheinen als Fragezeichen. Ein Zeichen belegt drei Spalten und fünf Zeilen; zwischen Zeichen liegt eine leere Spalte.
+
+`LedText::zeichneZeichen(x, y, zeichen, pixelWriter)` und `LedText::zeichneText(x, y, text, pixelWriter)` schreiben jeden logischen Pixel über den bereitgestellten Writer mit den Argumenten `(x, y, an)`. Der Aufrufer verbindet diesen Writer mit der zentralen Rendering-Schnittstelle bzw. `LedMatrix::xyZuIndex()`; `LedText` berechnet selbst keine physischen LED-Indizes und benötigt keine FastLED-Abhängigkeit. `zeichneText` gibt die X-Koordinate direkt hinter dem letzten Zeichen zurück (bei leerem/null Text die Start-X-Koordinate).
+
+`Software/LedMatrix/LedScroller.h` kapselt eine nicht-blockierende horizontale Laufschrift in `LedScroller::Laufschrift`. `starte(text, displayHoehe, y, schrittIntervallMs)` setzt einen dauerhaft gültigen Text, die sichtbare Panelhöhe und das Intervall pro horizontalem Pixel; `aktualisiere(millis(), pixelWriter)` zeichnet nur dann einen neuen Frame, wenn das Intervall abgelaufen ist. Der Writer löscht zuerst den sichtbaren Bereich und zeichnet danach den Text, sodass er über die Ränder ein- und ausläuft. Der Aufrufer muss bei `true` den LED-Puffer ausgeben. Die Klasse kennt weder FastLED noch physische LED-Indizes. Der Sketch nutzt den 32×16-Modus mit beiden separat angesteuerten Panels; der Nutzer bestätigte die Laufschrift auf beiden Panels.
+
+Entscheidung: eigene Bitmap-Schrift statt externer LED-Textbibliothek. Das hält den Renderer klein und host-testbar. Die Schrift zeichnet monochrom über boolesche Pixelzustände; der Aufrufer bestimmt die Farbe über `LedDisplay::setPixel()`.
+
+`Software/LedMatrix/LedMatrix.ino` ist ein Arduino-Sketch und zeigt „PIXELBOARD“ als Laufschrift auf der 32×16-Matrix. `LedDisplay::begin()` initialisiert dafür GPIO 25 und GPIO 26 als getrennte Datenleitungen für die beiden Panels. Die Laufschrift wurde am 10.11.2026 für ESP32 Dev Module und FastLED gebaut und laut Nutzer auf beiden Panels erfolgreich angezeigt. LED 0 und die Ausrichtung beider Panels wurden an der Hardware verifiziert; der systematische Eckpixeltest bleibt als LED-02 offen.
+
+## Netzwerk-Standalone-Tests (Dev 2)
+
+Drei eigenständige Sketches, jeweils ohne eigenen FreeRTOS-Task (laut Tickets), mit lokaler, per `.gitignore` ausgeschlossener `secrets.h` (WLAN-SSID/Passwort; Vorlage `secrets.example.h`). Jeder Sketch-Ordner braucht eine eigene `secrets.h`, weil die Arduino-Toolchain nur den Sketch-Ordner kompiliert.
+
+- `Software/WLAN_Test/`: `WiFi.mode(WIFI_STA)`, Netz-Scan, Verbindungsversuch mit 15-s-Timeout, Statustext für `wl_status_t`; im `loop()` alle 5 s Status, bei Trennung einfacher Neuversuch (echtes Reconnect = NET-02).
+- `Software/WLAN_Reconnect/` (NET-02): Zustandsautomat `WlanReconnect.h` ohne Arduino-Abhängigkeit (GETRENNT → VERBINDET → VERBUNDEN; bei Fehlschlag WARTET). `aktualisiere(verbunden, millis())` kehrt sofort zurück und liefert nur eine Aktion (`VERBINDEN`/`ABBRECHEN`), die der Sketch mit `WiFi.begin()`/`WiFi.disconnect()` ausführt. Versuch-Timeout 10 s, Wartezeit 2 s verdoppelt bis max. 30 s, nach Erfolg zurückgesetzt. Eingebautes `setAutoReconnect` ist aus, damit nur diese Logik verbindet. Vorlage für TimeTask/WeatherTask.
+- `Software/NTP_Test/`: `configTzTime()` mit POSIX-Zeitzone `CET-1CEST,M3.5.0,M10.5.0/3` und zwei NTP-Servern; `getLocalTime()` mit 30-s-Timeout erkennt fehlende Synchronisation; Ausgabe jede Sekunde.
+- `Software/Weather_Test/`: HTTPS-GET (`WiFiClientSecure` + `HTTPClient`, ohne Zertifikatsprüfung) an Open-Meteo (`docs/WEATHER_API.md`); Temperatur über `WetterParser.h` ausgelesen (WEATHER-03: ohne Arduino-Abhängigkeit und ohne JSON-Library; sucht `temperature_2m` nur innerhalb des Objekts `current`, prüft Zahl mit `strtof` und Plausibilität −60…60 °C, liefert bei jedem Fehler einen `Ergebnis`-Code statt eines Werts); Abfrage beim Start und danach alle 60 s.
+
+Für die spätere Integration (TIME-02, WEATHER-04) werden diese Teile in TimeTask und WeatherTask überführt.
+
+## WeatherTask (WEATHER-04)
+
+`Software/WeatherTask/WeatherTask.ino` – erster Sketch mit mehreren FreeRTOS-Tasks im Netzwerkbereich:
+
+| Task | Priorität | Stack | Aufgabe |
+|---|---|---|---|
+| `WlanTask` | 1 | 4096 | ruft alle 100 ms `WlanReconnect::aktualisiere()` auf; einziger Task, der `WiFi.begin()`/`disconnect()` aufruft |
+| `WeatherTask` | 1 | 8192 (TLS) | HTTPS-Abruf, Auswertung mit `WetterParser`; danach `vTaskDelay` (Test: 60 s, Endstand: 15 min; nach Fehler 20 s) |
+| `AnzeigeTask` | 2 | 4096 | Platzhalter für DisplayTask: liest jede Sekunde die Wetterdaten (`vTaskDelayUntil`) |
+
+- Gemeinsame Daten: `struct WetterDaten` (gültig, Temperatur, Zeitpunkt, Erfolge/Fehler, letzter Fehlergrund), geschützt durch einen FreeRTOS-Mutex. Leser bekommen eine Kopie (`wetterLesen()`), der Mutex wird nur kurz gehalten. Bei Fehlern bleibt der letzte gültige Wert erhalten, das Alter ist aus `zeitpunktMs` ablesbar.
+- Ein Abruf blockiert nur den WeatherTask, höchstens ca. 10 s (HTTP-Connect-, Lese- und TLS-Handshake-Timeout je 10 s; Handshake-Standard des Cores wären 120 s).
+- `WlanReconnect.h` und `WetterParser.h` liegen als Kopie im Sketch-Ordner (Arduino kompiliert nur den Sketch-Ordner). Gleichheit mit den Originalen per `cmp` prüfen.
+- Für INT-02: Intervall auf 15 min setzen, AnzeigeTask durch Noahs DisplayTask ersetzen, `wetterLesen()` als Schnittstelle verwenden.
+
+## TimeTask (TIME-02)
+
+`Software/TimeTask/TimeTask.ino`, aufgebaut wie der WeatherTask (WlanTask, TimeTask, AnzeigeTask; gleiche Prioritäten).
+
+- Der TimeTask wartet, bis das WLAN einmal verbunden ist, startet dann einmalig SNTP mit `configTzTime()` (CET/CEST wie TIME-01) und setzt das Abgleichintervall mit `sntp_set_sync_interval()` auf 60 min (Core-Standard `CONFIG_LWIP_SNTP_UPDATE_DELAY` = 3 h). SNTP gleicht im Hintergrund ab; jeder Abgleich wird über `sntp_set_time_sync_notification_cb()` gezählt.
+- Danach liest er alle 250 ms nur die interne Uhr (`getLocalTime(&t, 0)`, kein Netzwerk, wartet nie) und schreibt `struct UhrzeitDaten` (gültig, `struct tm` inkl. Sommerzeit-Flag, Anzahl Abgleiche, Zeitpunkt des letzten Abgleichs) unter Mutex.
+- Schnittstelle für Noahs DisplayTask: `uhrzeitLesen(UhrzeitDaten&)` liefert eine Kopie. Fällt das WLAN aus, läuft die Uhr intern weiter; der nächste Abgleich erfolgt automatisch.
+
+## Google-Sheets-Anbindung (CLOUD-01)
+
+Details und Einrichtung: `docs/SHEETS.md`. ESP32 → HTTPS-POST (JSON `{"typ":…,"werte":[…]}`) → Google-Apps-Script-Web-App (`Software/Sheets_Test/apps_script.gs`, an das Sheet gebunden, `@OnlyCurrentDoc`) → `appendRow` im Tabellenblatt `<typ>`. `SheetsClient.h` (`Sheets::senden()`) prüft Eingaben, baut das JSON, sendet den POST ohne automatischen Redirect und holt die Skript-Antwort per eigener GET-Anfrage von der `Location`-Adresse. Web-App-URL nur in lokaler `secrets.h`. Blockiert den Aufrufer ca. 5–6 s → in FreeRTOS in eigenem Task verwenden (CLOUD-02).

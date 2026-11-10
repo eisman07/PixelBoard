@@ -1,6 +1,6 @@
 # PixelBoard Kanban
 
-Stand: 29.09.2026. Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
+Stand: 10.11.2026 (Clemens: alle Einzeltickets erledigt – NET-01/02, TIME-01/02, WEATHER-01–04, CLOUD-01). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
 
 ## Team
 
@@ -33,7 +33,7 @@ Zusätzliche Regeln:
 
 ## Aktueller Stand
 
-Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), erstes XY→LED-Mapping mit bestandenem Host-Test, GitHub-Repository und Context-Dokumentation sind fertig (siehe [Done](#done)). Offen sind vor allem die Bestätigung der LED-Panel-Geometrie, die Lage von LED 0 und der DHT22-Datenpin. Außerdem fehlen alle Funktionen des Pixelboards: Anzeige, Netzwerk, Sensor, Cloud und Snake.
+Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED-Mapping mit bestandenem Host-Test, FastLED-Adapter, zentrale `setPixel`-Schnittstelle, 3×5-Schrift und nicht-blockierende Laufschrift sind vorhanden. Am 10.11.2026 wurden auf beiden 8×32-Panels LED 0 oben links und LED 1 darunter bestätigt; beide Panels sind gleich ausgerichtet. Die korrigierte Laufschrift läuft aufrecht über den Übergang der 32×16-Matrix. Offen bleibt der systematische XY-Eckpixeltest (LED-02) sowie der DHT22-Datenpin. Außerdem fehlen weiterhin Netzwerk, Sensor, Cloud und Snake.
 
 ### Phasen
 
@@ -48,22 +48,22 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), erstes X
 
 | ID | Aufgabe | Entwickler | Deadline | Abhängigkeiten | Status |
 |---|---|---|---|---|---|
-| LED-01 | Physische LED-Matrix verifizieren | Noah | 02.10.2026 | – | TODO |
+| LED-01 | Physische LED-Matrix verifizieren | Noah | 02.10.2026 | – | Erledigt – LED 0/1 und gleiche Ausrichtung beider Panels an Hardware bestätigt; korrigierte Laufschrift läuft über beide Panels |
 | LED-02 | XY-Mapping auf Hardware verifizieren | Noah | 02.10.2026 | LED-01 | TODO |
-| LED-03 | FastLED integrieren | Noah | 06.10.2026 | LED-02 | TODO |
-| LED-04 | setPixel implementieren | Noah | 06.10.2026 | LED-03 | TODO |
-| LED-05 | Kleine Schrift darstellen | Noah | 09.10.2026 | LED-04 | TODO |
-| LED-06 | Laufschrift | Noah | 09.10.2026 | LED-05 | TODO |
+| LED-03 | FastLED integrieren | Noah | 06.10.2026 | LED-02 | Erledigt – Laufschrift auf beiden Panels an GPIO 25/26 laut Nutzer erfolgreich getestet |
+| LED-04 | setPixel implementieren | Noah | 06.10.2026 | LED-03 | Erledigt – zentrale Schnittstelle implementiert und beim Einzelpaneltest verwendet |
+| LED-05 | Kleine Schrift darstellen | Noah | 09.10.2026 | LED-04 | Erledigt – 3×5-Schrift getestet und „PIXEL“ auf einem Panel angezeigt |
+| LED-06 | Laufschrift | Noah | 09.10.2026 | LED-05 | Erledigt – einstellbare Laufschrift auf beiden Panels laut Nutzer erfolgreich getestet; Host-Tests bestanden |
 | LED-07 | DisplayTask | Noah | 13.10.2026 | LED-04 | TODO |
-| NET-01 | WLAN Standalone-Test | Clemens | 02.10.2026 | – | TODO |
-| TIME-01 | NTP Standalone-Test | Clemens | 02.10.2026 | NET-01 | TODO |
-| NET-02 | WLAN-Reconnect | Clemens | 06.10.2026 | NET-01 | TODO |
-| WEATHER-01 | Wetter-API festlegen | Clemens | 06.10.2026 | – | TODO |
-| WEATHER-02 | Wetter Standalone-Test | Clemens | 06.10.2026 | NET-01, WEATHER-01 | TODO |
-| CLOUD-01 | Google-Sheets-Anbindung testen | Clemens | 06.10.2026 | NET-01 | TODO |
-| WEATHER-03 | Wetterdaten sauber parsen | Clemens | 09.10.2026 | WEATHER-02 | TODO |
-| TIME-02 | TimeTask | Clemens | 13.10.2026 | TIME-01, NET-02 | TODO |
-| WEATHER-04 | WeatherTask | Clemens | 13.10.2026 | WEATHER-03, NET-02 | TODO |
+| NET-01 | WLAN Standalone-Test | Clemens | 02.10.2026 | – | DONE (2026-11-10) |
+| TIME-01 | NTP Standalone-Test | Clemens | 02.10.2026 | NET-01 | DONE (2026-11-10) |
+| NET-02 | WLAN-Reconnect | Clemens | 06.10.2026 | NET-01 | DONE (2026-11-10) |
+| WEATHER-01 | Wetter-API festlegen | Clemens | 06.10.2026 | – | DONE (2026-11-10) |
+| WEATHER-02 | Wetter Standalone-Test | Clemens | 06.10.2026 | NET-01, WEATHER-01 | DONE (2026-11-10) |
+| CLOUD-01 | Google-Sheets-Anbindung testen | Clemens | 06.10.2026 | NET-01 | DONE (2026-11-10) |
+| WEATHER-03 | Wetterdaten sauber parsen | Clemens | 09.10.2026 | WEATHER-02 | DONE (2026-11-10) |
+| TIME-02 | TimeTask | Clemens | 13.10.2026 | TIME-01, NET-02 | DONE (2026-11-10) |
+| WEATHER-04 | WeatherTask | Clemens | 13.10.2026 | WEATHER-03, NET-02 | DONE (2026-11-10) |
 | SENSOR-01 | DHT22 Datenpin bestätigen | Koray | 02.10.2026 | – | TODO |
 | SENSOR-02 | DHT22 Standalone-Test | Koray | 02.10.2026 | SENSOR-01 | TODO |
 | JOY-01 | Joystick auf echter Hardware testen | Koray | 02.10.2026 | – | TODO |
@@ -87,11 +87,11 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), erstes X
 **Verantwortlich:** Noah  
 **Deadline:** 02.10.2026  
 **Abhängigkeiten:** Keine  
-**Status:** TODO
+**Status:** Erledigt – Nutzer bestätigte LED 0 links oben und LED 1 darunter auf beiden Panels; beide sind gleich ausgerichtet, und die 32×16-Laufschrift läuft aufrecht über den Panelübergang. Die frühere Angabe einer 180°-Drehung des unteren Panels war falsch.
 
 #### Beschreibung
 
-Beide 8×32-WS2812-Panels (oben GPIO 25, unten GPIO 26) an echter Hardware testen. Folgendes feststellen: die Position von LED 0, die Orientierung des oberen und des unteren Panels, welches Panel um 180° gedreht ist und ob die logische Gesamtmatrix 32×16 beträgt.
+Beide 8×32-WS2812-Panels (oben GPIO 25, unten GPIO 26) an echter Hardware testen. Folgendes feststellen: die Position von LED 0, die Orientierung des oberen und des unteren Panels, ob ein Panel um 180° gedreht ist und ob die logische Gesamtmatrix 32×16 beträgt.
 
 #### Definition of Done
 
@@ -121,7 +121,7 @@ Testpixel an (0,0), (31,0), (0,15) und (31,15) anzeigen. Zusätzlich den Überga
 **Verantwortlich:** Noah  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** LED-02  
-**Status:** TODO
+**Status:** Erledigt – Ausgabe auf beiden separat angeschlossenen Panels an GPIO 25 und GPIO 26 in Betrieb.
 
 #### Beschreibung
 
@@ -138,7 +138,7 @@ FastLED installieren und einbinden. Beide Panels über die bestätigten Pins mit
 **Verantwortlich:** Noah  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** LED-03  
-**Status:** TODO
+**Status:** Erledigt – zentrale Schnittstelle implementiert, host-getestet und bei den Hardwaretests verwendet.
 
 #### Beschreibung
 
@@ -156,7 +156,7 @@ Eine zentrale Schnittstelle `setPixel(x, y, color)` bereitstellen, die intern `L
 **Verantwortlich:** Noah  
 **Deadline:** 09.10.2026  
 **Abhängigkeiten:** LED-04  
-**Status:** TODO
+**Status:** Erledigt – 3×5-Schrift und „PIXEL“ auf einem Panel getestet; eigene Schrift dokumentiert.
 
 #### Beschreibung
 
@@ -173,7 +173,7 @@ Kleine Zeichen und Zahlen über das zentrale XY-System darstellen. Vorher entsch
 **Verantwortlich:** Noah  
 **Deadline:** 09.10.2026  
 **Abhängigkeiten:** LED-05  
-**Status:** TODO
+**Status:** Erledigt – nicht-blockierende, einstellbare Laufschrift; Host-Tests bestanden und auf beiden Panels laut Nutzer getestet.
 
 #### Beschreibung
 
@@ -210,7 +210,7 @@ Die Display-Ausgabe in die FreeRTOS-Architektur integrieren. Festlegen, wie ande
 **Verantwortlich:** Clemens  
 **Deadline:** 02.10.2026  
 **Abhängigkeiten:** Keine  
-**Status:** TODO
+**Status:** DONE – `Software/WLAN_Test/`, auf ESP32 verbunden (2026-11-10, `docs/TESTS.md`)
 
 #### Beschreibung
 
@@ -227,7 +227,7 @@ Ein Standalone-ESP32-Programm ohne eigenen FreeRTOS-Task erstellen, das sich mit
 **Verantwortlich:** Clemens  
 **Deadline:** 02.10.2026  
 **Abhängigkeiten:** NET-01  
-**Status:** TODO
+**Status:** DONE – `Software/NTP_Test/`, auf ESP32 getestet (2026-11-10, `docs/TESTS.md`)
 
 #### Beschreibung
 
@@ -243,7 +243,7 @@ Die aktuelle Uhrzeit über einen NTP-Server abrufen, inklusive Zeitzone und Somm
 **Verantwortlich:** Clemens  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** NET-01  
-**Status:** TODO
+**Status:** DONE – `Software/WLAN_Reconnect/`, Host-Test `Software/tests/test_wlanreconnect.cpp`, auf ESP32 getestet (2026-11-10)
 
 #### Beschreibung
 
@@ -259,7 +259,7 @@ Einen Verbindungsverlust erkennen und sinnvoll darauf reagieren.
 **Verantwortlich:** Clemens  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** Keine  
-**Status:** TODO
+**Status:** DONE – Open-Meteo, dokumentiert in `docs/WEATHER_API.md` (2026-11-10)
 
 #### Beschreibung
 
@@ -274,7 +274,7 @@ Eine geeignete Wetter-API auswählen, die mindestens die Außentemperatur liefer
 **Verantwortlich:** Clemens  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** NET-01, WEATHER-01  
-**Status:** TODO
+**Status:** DONE – `Software/Weather_Test/`, auf ESP32 getestet (2026-11-10, `docs/TESTS.md`)
 
 #### Beschreibung
 
@@ -290,7 +290,7 @@ Wetterdaten vom ESP32 aus mit einem Standalone-Programm abrufen.
 **Verantwortlich:** Clemens (umverteilt von Koray, siehe Fairness)  
 **Deadline:** 06.10.2026  
 **Abhängigkeiten:** NET-01  
-**Status:** TODO
+**Status:** DONE – `Software/Sheets_Test/`, Einrichtung und Schnittstelle in `docs/SHEETS.md` (2026-11-10). Zuständigkeit laut Team-Board noch mit Koray abzustimmen.
 
 #### Beschreibung
 
@@ -306,7 +306,7 @@ Zunächst Testdaten vom ESP32 in eine Google-Tabelle übertragen. Das ist eine H
 **Verantwortlich:** Clemens  
 **Deadline:** 09.10.2026  
 **Abhängigkeiten:** WEATHER-02  
-**Status:** TODO
+**Status:** DONE – `Software/Weather_Test/WetterParser.h`, Host-Test `Software/tests/test_wetterparser.cpp` (2026-11-10)
 
 #### Beschreibung
 
@@ -322,7 +322,7 @@ Die Serverantwort robust auswerten.
 **Verantwortlich:** Clemens  
 **Deadline:** 13.10.2026  
 **Abhängigkeiten:** TIME-01, NET-02  
-**Status:** TODO
+**Status:** DONE – `Software/TimeTask/`, auf ESP32 getestet (2026-11-10, `docs/TESTS.md`)
 
 #### Beschreibung
 
@@ -338,7 +338,7 @@ Die Uhrzeit in einen FreeRTOS-Task integrieren. Die Anzeige erfolgt über Noahs 
 **Verantwortlich:** Clemens  
 **Deadline:** 13.10.2026  
 **Abhängigkeiten:** WEATHER-03, NET-02  
-**Status:** TODO
+**Status:** DONE – `Software/WeatherTask/`, auf ESP32 getestet (2026-11-10, `docs/TESTS.md`). Board auf CPU 160 MHz stellen (`docs/HARDWARE.md`)
 
 #### Beschreibung
 
@@ -592,3 +592,12 @@ Das Gesamtsystem auf echter Hardware testen: Uhr, Wetter, Sensor, Google Sheets,
 | Host-Test für XY-Mapping erfolgreich | `Software/tests/test_ledmatrix.cpp` |
 | GitHub-Repository eingerichtet | `eisman07/PixelBoard` |
 | Context-Engineering-Struktur vorhanden | `AGENTS.md`, `docs/` |
+| NET-01: WLAN-Standalone-Test auf ESP32 bestanden (10.11.2026) | `Software/WLAN_Test/`, `docs/TESTS.md` |
+| TIME-01: NTP-Uhrzeit mit CET/CEST auf ESP32 bestanden (10.11.2026) | `Software/NTP_Test/`, `docs/TESTS.md` |
+| WEATHER-01: Wetter-API Open-Meteo festgelegt (10.11.2026) | `docs/WEATHER_API.md` |
+| WEATHER-02: Außentemperatur vom ESP32 abgerufen (10.11.2026) | `Software/Weather_Test/`, `docs/TESTS.md` |
+| WEATHER-03: Robuster Wetter-Parser, 24 Host-Tests bestanden (10.11.2026) | `Software/Weather_Test/WetterParser.h`, `Software/tests/test_wetterparser.cpp` |
+| NET-02: Nicht blockierender WLAN-Reconnect mit wachsender Wartezeit, 17 Host-Tests + Hardwaretest (10.11.2026) | `Software/WLAN_Reconnect/`, `docs/TESTS.md` |
+| WEATHER-04: WeatherTask (FreeRTOS) mit Mutex-geschützten Wetterdaten, Ausfall blockiert Anzeige nicht (10.11.2026) | `Software/WeatherTask/`, `docs/TESTS.md` |
+| TIME-02: TimeTask (FreeRTOS), Uhrzeit per Mutex für andere Tasks, NTP-Abgleich nur alle 60 min (10.11.2026) | `Software/TimeTask/`, `docs/TESTS.md` |
+| CLOUD-01: Testwerte vom ESP32 per Apps-Script-Web-App ins Google Sheet, Sende-Funktion für CLOUD-02 (10.11.2026) | `Software/Sheets_Test/`, `docs/SHEETS.md` |

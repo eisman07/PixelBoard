@@ -24,3 +24,6 @@ build/
 # Python tooling
 __pycache__/
 *.pyc
+
+# Zugangsdaten (WLAN, API-Schlüssel) nie committen; Vorlage: secrets.example.h
+secrets.h
