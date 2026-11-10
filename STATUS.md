@@ -4,15 +4,15 @@ Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
 
-- 2026-11-10: `git pull --ff-only origin main` → „Bereits aktuell“; main weiterhin `8d36daf`. Neu nur auf `origin/koray`: `ce635dd` (2026-11-10, `esp-borad.prt.5` im Repo-Root, Branch basiert noch auf `83ada20` ohne CAD-Workflow) – kein PR, nicht in main.
-- main: `8d36daf` (2026-11-03, Merge PR #7 mit Regel-Umgehung der Review-Pflicht auf Nutzerauftrag). `Hardware/Pixelboard/pixelboard.asm` = Noahs Stand aus `0351b67` (10 Bauteile; `git rev-parse` verglichen). GitHub-Check „CAD checks“ für #7 bestanden.
+- Neu auf `origin/koray`: `ce635dd` (2026-11-10, `esp-borad.prt.5` im Repo-Root, Branch auf altem Stand `83ada20`) – kein PR, nicht in main.
+- Vorheriger main-Stand `8d36daf` (2026-11-03, PR #7, Noahs Baugruppe).
 - PR #6 mit Kommentar geschlossen (Root-Kopie und 8 Löschungen nicht übernommen); PR #5 war bereits geschlossen (GitHub-PR-Liste, 2026-11-03).
 - Clemens (Dev 2): alle 9 Einzeltickets DONE (NET-01/02, TIME-01/02, WEATHER-01–04, CLOUD-01). CLOUD-01-Zuständigkeit noch mit Koray abstimmen (`KANBAN.md` vs. Team-Board). Offen nur Team-Tickets INT-01–03. (`KANBAN.md`, 2026-11-10). Alle Tickets von Noah und Koray laut `KANBAN.md` weiter TODO.
 - 2026-11-10: Team-Board „SPL_4b_Erbas“ (Screenshot vom Nutzer): alle sichtbaren Karten in „offen“, „in Bearbeitung“/„Debuggen“ leer. Kürzel EC = Clemens (WLAN-, NTP-, Wetter-Standalone-Test), BN = Noah, EK = Koray.
 - NET-01 erledigt (2026-11-10): `Software/WLAN_Test/` auf ESP32 (`/dev/cu.usbserial-0001`) getestet, verbunden mit Handy-Hotspot, IP ausgegeben (`docs/TESTS.md`). Brownout-Neustarts lagen am USB-Kabel. Zugangsdaten nur in lokaler `secrets.h` (ignoriert).
 - TIME-01 erledigt (2026-11-10): `Software/NTP_Test/` zeigt korrekte lokale Zeit (CET) auf dem ESP32, Abgleich mit Mac-Uhr (`docs/TESTS.md`).
 - WEATHER-01/02 erledigt (2026-11-10): Open-Meteo ohne API-Schlüssel (`docs/WEATHER_API.md`); `Software/Weather_Test/` gibt auf dem ESP32 die Außentemperatur aus (`docs/TESTS.md`).
-- Lokaler Branch `clemens/dev2-netzwerk` (umbenannt von `clemens/net01-time01`): `0061adb` NET-01/TIME-01, `1e41d15` WEATHER-01/02, `e137769` WEATHER-03/NET-02/WEATHER-04, `8b8e277` TIME-02; CLOUD-01 noch uncommittet; nicht gepusht.
+- **main = `6fbfd04`** (2026-11-10, Merge PR #9 mit Bypass der Review-Pflicht, vom Nutzer selbst ausgelöst). Enthält alle Dev-2-Tickets und Noahs PR #8 (LED-01, LED-03–06; über `f02ec02` in #9 gemergt, Doku-Konflikte durch Übernahme beider Teile gelöst). GitHub: #8 und #9 „merged“, 0 offene PRs. Nach dem Merge alle 5 Host-Tests auf main bestanden.
 - Deadlines Phase 1–3 (02.10./06.10./09.10.2026) sind vorbei; Phase 4 (Integration, Gesamtsystemtest) endet am 13.10.2026.
 
 ## Erledigt (laut `KANBAN.md` → Done)
@@ -56,7 +56,7 @@ Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
 
 ## Nächste Schritte
 
-- Nächste Schritte: Zuständigkeit CLOUD-01 mit Koray klären (`KANBAN.md` vs. Team-Board); Branch `clemens/dev2-netzwerk` pushen und PR auf main; danach INT-01–03 im Team (Schnittstellen `wetterLesen()`/`uhrzeitLesen()` für DisplayTask). Team-Board: NET-02 ggf. nachtragen. Standort fürs Wetter im Team klären (`VERMUTUNG` Innsbruck). Team-Board: Karte „NTP-Uhrzeit“ verschieben. Team-Board-Karte „WLAN-Verbindung“ auf erledigt schieben (manuell).
+- Nächste Schritte: Team über CPU-Takt 160 MHz informieren; Zuständigkeit CLOUD-01 mit Koray klären (`KANBAN.md` vs. Team-Board); Sichtprüfung der Testzeilen im Sheet; danach INT-01–03 im Team (Schnittstellen `wetterLesen()`/`uhrzeitLesen()` für DisplayTask). Branches `clemens-dev2-netzwerk`, `noah-asm-integration` können gelöscht werden. Team-Board: NET-02 ggf. nachtragen. Standort fürs Wetter im Team klären (`VERMUTUNG` Innsbruck). Team-Board: Karte „NTP-Uhrzeit“ verschieben. Team-Board-Karte „WLAN-Verbindung“ auf erledigt schieben (manuell).
 
 - Korays `esp-borad.prt.5` (Tippfehler „borad“?) unter `Hardware/Pixelboard/` mit festem Namen übernehmen – Name/Inhalt mit Koray klären (`VERMUTUNG`: ESP32-Board-Modell).
 
