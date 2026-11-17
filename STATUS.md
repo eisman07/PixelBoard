@@ -4,7 +4,7 @@ Stand: 2026-11-17 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
 
-- 2026-11-17: Branching-Strategie aus der Teamdiskussion vom 2026-11-16 (Wispr-Flow-Diktat) als Vorschlag in `docs/BRANCHING.md` festgehalten, in `AGENTS.md` verlinkt; committet auf Branch `clemens-branching-doku` (nicht gepusht). Bewährung offen; Schritte 1/2 = Standalone ohne/mit FreeRTOS (bestätigt 2026-11-17).
+- 2026-11-17: Branching-Strategie aus der Teamdiskussion vom 2026-11-16 (Wispr-Flow-Diktat) als Vorschlag in `docs/BRANCHING.md` festgehalten, in `AGENTS.md` verlinkt; auf Branch `clemens-branching-doku`, PR #12 offen (noch nicht gemergt). Bewährung offen; Schritte 1/2 = Standalone ohne/mit FreeRTOS (bestätigt 2026-11-17).
 - Neu auf `origin/koray`: `ce635dd` (2026-11-10, `esp-borad.prt.5` im Repo-Root, Branch auf altem Stand `83ada20`) – kein PR, nicht in main.
 - Vorheriger main-Stand `8d36daf` (2026-11-03, PR #7, Noahs Baugruppe).
 - PR #6 mit Kommentar geschlossen (Root-Kopie und 8 Löschungen nicht übernommen); PR #5 war bereits geschlossen (GitHub-PR-Liste, 2026-11-03).
