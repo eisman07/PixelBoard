@@ -59,9 +59,9 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 
 ## Unbekannt
 
-- `UNKNOWN`: ADC-Auflösung und Wertebereich.
+- `UNKNOWN`: ADC-Auflösung und Wertebereich. `Software/Joystick/` gibt Min/Max je Achse aus (JOY-01, noch nicht auf Hardware ausgeführt); `JoystickRichtung.h` nimmt bis dahin 12 Bit (0–4095) an.
 - `UNKNOWN`: Konkrete ESP32-Boardvariante.
 - `UNKNOWN`: Weitere elektrische Eigenschaften des Joystick-Moduls und seiner Potentiometer.
 - `UNKNOWN`: Orientierung und physische Richtung der Achsen. Die aktuelle Aufgabe verlangt keine Achseninvertierung.
-- `TODO`: GPIO 13 als Datenpin des DHT22 ist noch nicht bestätigt.
+- `TODO`: GPIO 13 als Datenpin des DHT22 ist noch nicht bestätigt. `Software/DHT22_Test/` sucht den Pin automatisch (GPIO 13, 4, 5, 15, 16, 17, 18, 19, 21, 22, 23) und meldet ihn seriell; Ergebnis hier eintragen (SENSOR-01, noch nicht auf Hardware ausgeführt).
 - `UNKNOWN`: Farbreihenfolge der WS2812 (z. B. GRB) und Stromversorgung der Panels.

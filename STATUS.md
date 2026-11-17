@@ -4,7 +4,8 @@ Stand: 2026-11-17 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
 
-- 2026-11-17: Branching-Strategie aus der Teamdiskussion vom 2026-11-16 (Wispr-Flow-Diktat) als Vorschlag in `docs/BRANCHING.md` festgehalten, in `AGENTS.md` verlinkt; auf Branch `clemens-branching-doku`, PR #12 offen (noch nicht gemergt). Bewährung offen; Schritte 1/2 = Standalone ohne/mit FreeRTOS (bestätigt 2026-11-17).
+- **2026-11-17, Koray (Dev 3), PR #11 in main gemergt (Review-Pflicht vom Nutzer umgangen; danach alle 9 C++-Host-Tests + `scripts/tests` auf dem Gesamtstand bestanden):** Alle 10 Dev-3-Tickets programmiert. GAME-01–03 DONE (Host-Test `test_snake`, 67 Tests). SENSOR-01/02, JOY-01/02, GAME-04/05, CLOUD-02 IN PROGRESS: Code fertig, alle vier Sketches (`Software/Joystick/`, `DHT22_Test/`, `SensorSheets/`, `SnakeTask/`) kompilieren mit `CPUFreq=160`, Hardwaretests offen (kein ESP32 angeschlossen). 4 neue Host-Tests bestanden, alle alten weiter grün (`docs/TESTS.md`). FastLED 3.10.9 lokal per `arduino-cli` installiert.
+- 2026-11-17: Branching-Strategie aus der Teamdiskussion vom 2026-11-16 (Wispr-Flow-Diktat) als Vorschlag in `docs/BRANCHING.md` festgehalten, in `AGENTS.md` verlinkt; über PR #12 in main (Review-Pflicht vom Nutzer umgangen). Bewährung offen; Schritte 1/2 = Standalone ohne/mit FreeRTOS (bestätigt 2026-11-17).
 - Neu auf `origin/koray`: `ce635dd` (2026-11-10, `esp-borad.prt.5` im Repo-Root, Branch auf altem Stand `83ada20`) – kein PR, nicht in main.
 - Vorheriger main-Stand `8d36daf` (2026-11-03, PR #7, Noahs Baugruppe).
 - PR #6 mit Kommentar geschlossen (Root-Kopie und 8 Löschungen nicht übernommen); PR #5 war bereits geschlossen (GitHub-PR-Liste, 2026-11-03).
@@ -31,7 +32,7 @@ Stand: 2026-11-17 (Details in `KANBAN.md` und `docs/`)
 | NET-02 WLAN-Reconnect | Verbindung nach Verlust zurück, nicht blockierend | `Software/WLAN_Reconnect/`, 17 Host-Tests + ESP32 |
 | WEATHER-04 WeatherTask | periodisches Wetter als FreeRTOS-Task | `Software/WeatherTask/`, ESP32-Mitschnitte |
 | TIME-02 TimeTask | Uhrzeit als FreeRTOS-Task, NTP nur alle 60 min | `Software/TimeTask/`, ESP32-Mitschnitte |
-| Branching-Strategie dokumentiert (2026-11-17, Branch `clemens-branching-doku`) | Merge-Konflikte beim parallelen Arbeiten vermeiden | `docs/BRANCHING.md` |
+| Branching-Strategie dokumentiert (2026-11-17, PR #12) | Merge-Konflikte beim parallelen Arbeiten vermeiden | `docs/BRANCHING.md` |
 | CLOUD-01 Google Sheets | Testwerte ins Sheet, Sende-Funktion für CLOUD-02 | `Software/Sheets_Test/`, `docs/SHEETS.md` |
 
 ## Verifizierte Ergebnisse
@@ -58,6 +59,7 @@ Stand: 2026-11-17 (Details in `KANBAN.md` und `docs/`)
 
 ## Nächste Schritte
 
+- Koray: ESP32 anschließen und der Reihe nach `Software/DHT22_Test/` (Pin eintragen, `DHT_PIN` in `DHT22_Test`/`SensorSheets` setzen), `Software/Joystick/` (ADC-Bereich, Achsenrichtung), `Software/SensorSheets/` (eigene `secrets.h`, Blatt `dht22`) und `Software/SnakeTask/` testen; Ergebnisse in `docs/TESTS.md`/`docs/HARDWARE.md`, Tickets in `KANBAN.md` auf DONE. Danach INT-01–03 im Team (Snake auf DisplayTask LED-07 umstellen).
 - Nächste Schritte: Team über CPU-Takt 160 MHz informieren; Zuständigkeit CLOUD-01 mit Koray klären (`KANBAN.md` vs. Team-Board); Sichtprüfung der Testzeilen im Sheet; danach INT-01–03 im Team (Schnittstellen `wetterLesen()`/`uhrzeitLesen()` für DisplayTask). Branches `clemens-dev2-netzwerk`, `noah-asm-integration` können gelöscht werden. Team-Board: NET-02 ggf. nachtragen. Standort fürs Wetter im Team klären (`VERMUTUNG` Innsbruck). Team-Board: Karte „NTP-Uhrzeit“ verschieben. Team-Board-Karte „WLAN-Verbindung“ auf erledigt schieben (manuell).
 
 - Korays `esp-borad.prt.5` (Tippfehler „borad“?) unter `Hardware/Pixelboard/` mit festem Namen übernehmen – Name/Inhalt mit Koray klären (`VERMUTUNG`: ESP32-Board-Modell).

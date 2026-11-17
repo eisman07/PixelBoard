@@ -1,5 +1,22 @@
 # Tests
 
+## Koray (Dev 3): Joystick, DHT22, Sheets, Snake (2026-11-17)
+
+Kein ESP32 angeschlossen: alle Hardwaretests **nicht ausgeführt**. Host-Tests auf macOS (Apple clang, `-std=c++11 -Wall -Wextra -Wpedantic`), Builds mit `arduino-cli` (ESP32-Core 3.3.5, `esp32:esp32:esp32:CPUFreq=160`, `--warnings all`).
+
+- **Ausgeführt und bestanden:** `test_snake` – „Alle 67 Tests bestanden“ (GAME-01: Start, Bewegung in alle Richtungen, Umkehrsperre, 1500+ Schritte über das ganze 32×16-Feld mit Ringpuffer-Überlauf; GAME-02: Fressen, Wachstum, Futter nie auf der Schlange bei 200 Seeds, letztes freies Feld → „gewonnen“; GAME-03: Wand an allen vier Rändern, Selbstkollision, Kopf ins nachrückende Schwanzfeld erlaubt, `SPIEL_VORBEI` nach Spielende; GAME-04: Joystick-Richtung → Snake, NEUTRAL = geradeaus; `zeichne()` nur über den Writer).
+- **Ausgeführt und bestanden:** `test_joystickrichtung` – „Alle 29 Tests bestanden“ (JOY-02: vier Richtungen, Totzone, dominante Achse, Hysterese an der Schwelle und in der Diagonale, gemessene Ruhelage, Invertieren/Achsentausch).
+- **Ausgeführt und bestanden:** `test_joystick` – „Alle 12 Tests bestanden“ (Joystick-Klasse mit simulierten Pins: `INPUT_PULLUP`, X/Y roh und unabhängig, Ruhe ohne Ereignis, kurz genau einmal nach dem Loslassen, lang genau einmal beim Halten und danach kein Kurz-Ereignis, Prellen 30 ms, Grenze 999/1000 ms). Damit sind die bisher „geplanten“ Tastertests unten auf dem Host erledigt.
+- **Nicht ausgeführt:** `millis()`-Überlauf der Joystick-Klasse – auf dem Mac ist `unsigned long` 64 Bit, auf dem ESP32 32 Bit; ein Host-Test wäre nicht aussagekräftig.
+- **Ausgeführt und bestanden:** `test_dhtmesswert` – „Alle 12 Tests bestanden“ (Grenzen −40…80 °C / 0…100 %, NaN/unendlich, Reihenfolge der Fehler).
+- **Ausgeführt und bestanden:** Alle bisherigen Host-Tests auf dem Branch weiter grün (`test_wlanreconnect` 17, `test_wetterparser` 24, `test_ledmatrix`, `test_ledtext`, `test_ledscroller`) und `python3 -m unittest discover -s scripts/tests` OK.
+- **Ausgeführt und bestanden:** Builds ohne Warnungen im eigenen Code: `Software/Joystick/` (289607 Bytes = 22 % Flash), `Software/DHT22_Test/` (285151 Bytes = 21 %, DHT sensor library 1.4.7), `Software/SensorSheets/` (1034139 Bytes = 78 %, mit Platzhalter-`secrets.h` aus der Vorlage, danach gelöscht), `Software/SnakeTask/` (371435 Bytes = 28 %, FastLED 3.10.9). Einzige Warnung beim SnakeTask stammt aus FastLED/ESP-IDF (`periph_ctrl.h` veraltet).
+- **Ausgeführt und bestanden:** `cmp` aller Header-Kopien in `Software/SnakeTask/` und `Software/SensorSheets/` gegen die Originale: identisch. `Software/Joystick/Joystick.h` entspricht der Klasse in `Software/class.cpp` (einziger Unterschied: ein leerer Kommentar `//` entfernt).
+- **Geplant (Hardware, JOY-01/02):** `Software/Joystick/` hochladen; Min/Max je Achse in allen vier Endlagen, Achsenrichtung, kurzer/langer Druck; erkannte Richtung mit Hebel vergleichen, ggf. `invertiereX/Y`/`tauscheAchsen`/`schwelle` anpassen.
+- **Geplant (Hardware, SENSOR-01/02):** `Software/DHT22_Test/` hochladen; gemeldeten GPIO in `docs/HARDWARE.md` eintragen; Werte mit Raumthermometer vergleichen (plausibel?), Fehlerquote beobachten.
+- **Geplant (Hardware, CLOUD-02):** `Software/SensorSheets/` mit eigener `secrets.h` hochladen; erste Zeile im Blatt `dht22` nach WLAN + erster Messung, danach alle 10 min; DHT22 abziehen → „Messwert … alt“, keine Sendung.
+- **Geplant (Hardware, GAME-04/05):** `Software/SnakeTask/` hochladen; Startbild, Steuerung in alle Richtungen, Futter/Wachstum/Tempo, Game Over an Wand und am eigenen Körper, Pause (kurz), Neustart (lang), Darstellung über den Panelübergang (Zeile 7/8).
+
 ## CLOUD-01 Google-Sheets-Anbindung (2026-11-10)
 
 - **Ausgeführt und bestanden:** Web-App (Einrichtung `docs/SHEETS.md`) per `curl` (GET) vom Mac: `{"ok":true,"text":"PixelBoard-Empfaenger bereit"}`.
