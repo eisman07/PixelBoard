@@ -4,7 +4,8 @@ Stand: 2026-11-17 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
 
-- **2026-11-17, Koray (Dev 3), Branch `koray-dev3-sensor-joystick-snake`:** Alle 10 Dev-3-Tickets programmiert. GAME-01–03 DONE (Host-Test `test_snake`, 67 Tests). SENSOR-01/02, JOY-01/02, GAME-04/05, CLOUD-02 IN PROGRESS: Code fertig, alle vier Sketches (`Software/Joystick/`, `DHT22_Test/`, `SensorSheets/`, `SnakeTask/`) kompilieren mit `CPUFreq=160`, Hardwaretests offen (kein ESP32 angeschlossen). 4 neue Host-Tests bestanden, alle alten weiter grün (`docs/TESTS.md`). FastLED 3.10.9 lokal per `arduino-cli` installiert.
+- **2026-11-17, Koray (Dev 3), PR #11 in main gemergt (Review-Pflicht vom Nutzer umgangen; danach alle 9 C++-Host-Tests + `scripts/tests` auf dem Gesamtstand bestanden):** Alle 10 Dev-3-Tickets programmiert. GAME-01–03 DONE (Host-Test `test_snake`, 67 Tests). SENSOR-01/02, JOY-01/02, GAME-04/05, CLOUD-02 IN PROGRESS: Code fertig, alle vier Sketches (`Software/Joystick/`, `DHT22_Test/`, `SensorSheets/`, `SnakeTask/`) kompilieren mit `CPUFreq=160`, Hardwaretests offen (kein ESP32 angeschlossen). 4 neue Host-Tests bestanden, alle alten weiter grün (`docs/TESTS.md`). FastLED 3.10.9 lokal per `arduino-cli` installiert.
+- 2026-11-17: Branching-Strategie aus der Teamdiskussion vom 2026-11-16 (Wispr-Flow-Diktat) als Vorschlag in `docs/BRANCHING.md` festgehalten, in `AGENTS.md` verlinkt; über PR #12 in main (Review-Pflicht vom Nutzer umgangen). Bewährung offen; Schritte 1/2 = Standalone ohne/mit FreeRTOS (bestätigt 2026-11-17).
 - Neu auf `origin/koray`: `ce635dd` (2026-11-10, `esp-borad.prt.5` im Repo-Root, Branch auf altem Stand `83ada20`) – kein PR, nicht in main.
 - Vorheriger main-Stand `8d36daf` (2026-11-03, PR #7, Noahs Baugruppe).
 - PR #6 mit Kommentar geschlossen (Root-Kopie und 8 Löschungen nicht übernommen); PR #5 war bereits geschlossen (GitHub-PR-Liste, 2026-11-03).
@@ -31,6 +32,7 @@ Stand: 2026-11-17 (Details in `KANBAN.md` und `docs/`)
 | NET-02 WLAN-Reconnect | Verbindung nach Verlust zurück, nicht blockierend | `Software/WLAN_Reconnect/`, 17 Host-Tests + ESP32 |
 | WEATHER-04 WeatherTask | periodisches Wetter als FreeRTOS-Task | `Software/WeatherTask/`, ESP32-Mitschnitte |
 | TIME-02 TimeTask | Uhrzeit als FreeRTOS-Task, NTP nur alle 60 min | `Software/TimeTask/`, ESP32-Mitschnitte |
+| Branching-Strategie dokumentiert (2026-11-17, PR #12) | Merge-Konflikte beim parallelen Arbeiten vermeiden | `docs/BRANCHING.md` |
 | CLOUD-01 Google Sheets | Testwerte ins Sheet, Sende-Funktion für CLOUD-02 | `Software/Sheets_Test/`, `docs/SHEETS.md` |
 
 ## Verifizierte Ergebnisse
@@ -47,7 +49,7 @@ Stand: 2026-11-17 (Details in `KANBAN.md` und `docs/`)
 
 ## Relevante Dateien
 
-`KANBAN.md` · `docs/HARDWARE.md` · `docs/TESTS.md` · `docs/ARCHITECTURE.md` · `docs/WEATHER_API.md` · `docs/SHEETS.md` · `Software/`
+`KANBAN.md` · `docs/BRANCHING.md` · `docs/HARDWARE.md` · `docs/TESTS.md` · `docs/ARCHITECTURE.md` · `docs/WEATHER_API.md` · `docs/SHEETS.md` · `Software/`
 
 ## Offene Probleme
 
