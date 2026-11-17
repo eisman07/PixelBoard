@@ -91,3 +91,40 @@ Für die spätere Integration (TIME-02, WEATHER-04) werden diese Teile in TimeTa
 ## Google-Sheets-Anbindung (CLOUD-01)
 
 Details und Einrichtung: `docs/SHEETS.md`. ESP32 → HTTPS-POST (JSON `{"typ":…,"werte":[…]}`) → Google-Apps-Script-Web-App (`Software/Sheets_Test/apps_script.gs`, an das Sheet gebunden, `@OnlyCurrentDoc`) → `appendRow` im Tabellenblatt `<typ>`. `SheetsClient.h` (`Sheets::senden()`) prüft Eingaben, baut das JSON, sendet den POST ohne automatischen Redirect und holt die Skript-Antwort per eigener GET-Anfrage von der `Location`-Adresse. Web-App-URL nur in lokaler `secrets.h`. Blockiert den Aufrufer ca. 5–6 s → in FreeRTOS in eigenem Task verwenden (CLOUD-02).
+
+## Joystick-Richtungen (JOY-01/02)
+
+`Software/Joystick/Joystick.h` ist die unveränderte Klasse aus `Software/class.cpp` als einbindbarer Header (Rohwerte, REQ-010). `Software/Joystick/JoystickRichtung.h` leitet daraus ohne Arduino-Abhängigkeit `UP`/`DOWN`/`LEFT`/`RIGHT`/`NEUTRAL` ab: Abstand zur beim Start gemessenen Ruhelage, Totzone `schwelle` (Start 1000 bei angenommenen 12 Bit), dominante Achse statt Diagonalen und `hysterese` gegen Flattern. Größeres X = RIGHT, größeres Y = DOWN; bis JOY-01 auf Hardware bestätigt ist, lassen sich Achsen über `invertiereX`/`invertiereY`/`tauscheAchsen` anpassen. `Software/Joystick/Joystick.ino` ist der Hardwaretest (Serial).
+
+## DHT22 (SENSOR-01/02)
+
+`Software/DHT22_Test/DHT22_Test.ino` (Adafruit „DHT sensor library“) sucht beim Start den Datenpin: GPIO 13 und weitere freie GPIOs werden einmal abgefragt; belegte (Joystick, Panels, externer Joystick), Boot-Strapping-, Flash- und reine Eingangspins werden ausgelassen. Danach liest er alle 2,5 s Temperatur und Luftfeuchtigkeit. `DhtMesswert.h` (ohne Arduino) prüft jeden Wert (NaN → keine Antwort, Grenzen laut Datenblatt −40…80 °C, 0…100 %).
+
+## DHT22 → Google Sheets (CLOUD-02)
+
+`Software/SensorSheets/SensorSheets.ino`, aufgebaut wie WeatherTask/TimeTask:
+
+| Task | Priorität | Stack | Aufgabe |
+|---|---|---|---|
+| `WlanTask` | 1 | 4096 | WLAN mit `WlanReconnect.h` (NET-02) |
+| `SensorTask` | 2 | 4096 | DHT22 alle 5 s (`vTaskDelayUntil`), Prüfung mit `DhtMesswert.h`, schreibt `struct SensorDaten` unter Mutex; bei Fehler bleibt der letzte gültige Wert |
+| `SheetsTask` | 1 | 8192 (TLS) | erste Sendung sobald WLAN + Messwert da sind, danach alle 10 min `Sheets::senden(SHEETS_URL, "dht22", {°C, %})`; Wert älter als 60 s wird nicht gesendet; bei `VERBINDUNG`/`KEIN_WLAN` ein zweiter Versuch nach 5 s |
+
+- Schnittstelle für die Anzeige (Modus SENSOR, INT-01): `sensorLesen(SensorDaten&)` liefert eine Kopie.
+- Intervall 10 min: Raumklima ändert sich langsam, 144 Zeilen/Tag, weit unter den Apps-Script-Grenzen (`docs/SHEETS.md`).
+- `DHT_PIN` ist bis SENSOR-01 nur der Kandidat GPIO 13.
+
+## Snake (GAME-01 bis GAME-05)
+
+- `Software/Snake/SnakeSpiel.h` (ohne Arduino, host-getestet): Spielfeld 32×16 wie `LedMatrix`, Schlange als Ringpuffer (`Punkt` mit `int8_t`, max. 512) plus Belegungsraster für Kollision und Futtersuche in O(1). `richtungSetzen()` merkt eine Richtung für den nächsten Schritt vor und lehnt eine 180°-Umkehr gegen die zuletzt gelaufene Richtung ab. `schritt()` liefert ein `Ereignis` (`NICHTS`, `GEFRESSEN`, `WANDKOLLISION`, `SELBSTKOLLISION`, `GEWONNEN`, `SPIEL_VORBEI`). Futter wird gleichverteilt auf ein freies Feld gelegt (k-tes freies Feld, xorshift32 mit Seed; auf dem ESP32 `esp_random()`), daher keine Endlosschleife. Wände sind tödlich, kein Durchlaufen. Der Kopf darf ins Schwanzfeld, weil der Schwanz im selben Schritt nachrückt (außer beim Wachsen). `zeichne(writer)` meldet nur Futter, Körper und Kopf; das Modell kennt keine LEDs.
+- `Software/Snake/SnakeSteuerung.h` (GAME-04): `steuere(spiel, joystickRichtung)`; NEUTRAL ändert nichts (Schlange läuft geradeaus).
+- `Software/SnakeTask/SnakeTask.ino` (GAME-05):
+
+| Task | Priorität | Stack | Aufgabe |
+|---|---|---|---|
+| `EingabeTask` | 2 | 4096 | alle 10 ms Joystick lesen; Richtungswechsel (ohne NEUTRAL) in `richtungQueue` (Länge 4), Taster kurz/lang in `tasteQueue`; nie blockierend (`xQueueSend(…, 0)`) |
+| `SnakeTask` | 1 | 4096 | Spieltakt 250 ms, pro Futter 5 ms schneller bis 100 ms (`vTaskDelayUntil`); pro Takt genau eine angenommene Richtung aus der Queue, damit schnelle Doppel-Eingaben (z. B. UP, LEFT) nicht verloren gehen; zeichnet nur über `LedDisplay::setPixel()` und `LedText` |
+
+- Modi: START („SNAKE“/„GO!“) → LAEUFT ↔ PAUSE (Taster kurz) → ENDE („OVER“ bzw. „WIN!“ und Punkte); Taster lang = Neustart. Farben: Kopf weiß, Körper grün, Futter rot (bei unbekannter Farbreihenfolge trotzdem unterscheidbar).
+- Nur der SnakeTask greift auf die Anzeige zu, daher kein Mutex. Für INT-02 die direkten `LedDisplay`-Aufrufe durch die Schnittstelle des DisplayTasks (LED-07) ersetzen und den Task je nach Betriebszustand (INT-01) pausieren.
+- Header-Kopien im Sketch-Ordner wie bei WeatherTask (Gleichheit per `cmp`, `docs/TESTS.md`).
