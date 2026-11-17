@@ -1,9 +1,10 @@
 # SPL – Status
 
-Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
+Stand: 2026-11-17 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
 
+- **2026-11-17, Koray (Dev 3), Branch `koray-dev3-sensor-joystick-snake`:** Alle 10 Dev-3-Tickets programmiert. GAME-01–03 DONE (Host-Test `test_snake`, 67 Tests). SENSOR-01/02, JOY-01/02, GAME-04/05, CLOUD-02 IN PROGRESS: Code fertig, alle vier Sketches (`Software/Joystick/`, `DHT22_Test/`, `SensorSheets/`, `SnakeTask/`) kompilieren mit `CPUFreq=160`, Hardwaretests offen (kein ESP32 angeschlossen). 4 neue Host-Tests bestanden, alle alten weiter grün (`docs/TESTS.md`). FastLED 3.10.9 lokal per `arduino-cli` installiert.
 - Neu auf `origin/koray`: `ce635dd` (2026-11-10, `esp-borad.prt.5` im Repo-Root, Branch auf altem Stand `83ada20`) – kein PR, nicht in main.
 - Vorheriger main-Stand `8d36daf` (2026-11-03, PR #7, Noahs Baugruppe).
 - PR #6 mit Kommentar geschlossen (Root-Kopie und 8 Löschungen nicht übernommen); PR #5 war bereits geschlossen (GitHub-PR-Liste, 2026-11-03).
@@ -56,6 +57,7 @@ Stand: 2026-11-10 (Details in `KANBAN.md` und `docs/`)
 
 ## Nächste Schritte
 
+- Koray: ESP32 anschließen und der Reihe nach `Software/DHT22_Test/` (Pin eintragen, `DHT_PIN` in `DHT22_Test`/`SensorSheets` setzen), `Software/Joystick/` (ADC-Bereich, Achsenrichtung), `Software/SensorSheets/` (eigene `secrets.h`, Blatt `dht22`) und `Software/SnakeTask/` testen; Ergebnisse in `docs/TESTS.md`/`docs/HARDWARE.md`, Tickets in `KANBAN.md` auf DONE. Danach INT-01–03 im Team (Snake auf DisplayTask LED-07 umstellen).
 - Nächste Schritte: Team über CPU-Takt 160 MHz informieren; Zuständigkeit CLOUD-01 mit Koray klären (`KANBAN.md` vs. Team-Board); Sichtprüfung der Testzeilen im Sheet; danach INT-01–03 im Team (Schnittstellen `wetterLesen()`/`uhrzeitLesen()` für DisplayTask). Branches `clemens-dev2-netzwerk`, `noah-asm-integration` können gelöscht werden. Team-Board: NET-02 ggf. nachtragen. Standort fürs Wetter im Team klären (`VERMUTUNG` Innsbruck). Team-Board: Karte „NTP-Uhrzeit“ verschieben. Team-Board-Karte „WLAN-Verbindung“ auf erledigt schieben (manuell).
 
 - Korays `esp-borad.prt.5` (Tippfehler „borad“?) unter `Hardware/Pixelboard/` mit festem Namen übernehmen – Name/Inhalt mit Koray klären (`VERMUTUNG`: ESP32-Board-Modell).
