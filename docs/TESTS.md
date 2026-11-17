@@ -1,19 +1,30 @@
 # Tests
 
+## Koray (Dev 3): Hardwaretests am ESP32 (2026-11-17, Nachmittag)
+
+ESP32 an `/dev/cu.usbserial-0001`, Sketches mit `CPUFreq=160` hochgeladen, seriell mit 9600 Baud mitgeschnitten (Mac-Zeitstempel).
+
+- **Ausgeführt, fehlgeschlagen → behoben (SENSOR-01):** Erster Lauf ohne angeschlossenen DHT22: kein Pin antwortet (erwartet). Zweiter Lauf: ESP32 bootete nicht (`invalid header: 0xffffffff`, Flash-ID `ff`/`ffff`), Ursache DHT22-GND auf Flash-Pin `SD3` (Foto). Ohne DHT22 sofort wieder normal; nach Umstecken (GND → `GND`, DATA → `P13`) Flash-ID `5e`/`4016`. Details `docs/HARDWARE.md`.
+- **Ausgeführt und bestanden (SENSOR-01):** Pinsuche: „GPIO 13: ANTWORT 24.9 °C 39.6 %“, alle anderen 10 Kandidaten ohne Antwort.
+- **Ausgeführt und bestanden (SENSOR-02):** 11 Messungen im 2,5-s-Takt, 0 Fehler, 24,9 → 24,8 °C und 39,6 → 38,9 % (langsam, plausibel für einen beheizten Raum im November). Nicht ausgeführt: Vergleich mit einem Referenzthermometer.
+- **Ausgeführt und bestanden (JOY-01):** Ruhelage X = 1989, Y = 2049; nach allen vier Endlagen Min/Max X 0..4095, Y 0..4095. Oben → Y 553, unten → Y 3248, links → X 727, rechts → X 3248 (je beim Überschreiten der Schwelle). Kurz gedrückt → genau ein „kurz“ (59,3 s), lang gedrückt → genau ein „lang“ (63,8 s), kein zusätzliches „kurz“.
+- **Ausgeführt, fehlgeschlagen → behoben (JOY-02):** UP/DOWN/LEFT/RIGHT richtig erkannt, aber beim Loslassen von RIGHT kurz falsches **LEFT** (X = 838) durch Überschwingen des Hebels. Behoben mit 250-ms-Sperre der Gegenrichtung (`JoystickRichtung.h`, 10 neue Host-Tests, u. a. mit den gemessenen Werten).
+- **Ausgeführt und bestanden (JOY-02, nach Fix):** Je 3× kräftig nach rechts/links/oben/unten gedrückt und losschnappen lassen: 12 Ereignisse, genau 3× RIGHT, LEFT, UP, DOWN, jeweils gefolgt von NEUTRAL, keine Gegenrichtung.
+- **Nicht ausgeführt (CLOUD-02):** `secrets.h` (WLAN, `SHEETS_URL`) liegt nicht auf diesem Mac; eisman hat sie lokal.
+- **Nicht ausgeführt (GAME-04/05):** LED-Panels nicht angeschlossen.
+
 ## Koray (Dev 3): Joystick, DHT22, Sheets, Snake (2026-11-17)
 
-Kein ESP32 angeschlossen: alle Hardwaretests **nicht ausgeführt**. Host-Tests auf macOS (Apple clang, `-std=c++11 -Wall -Wextra -Wpedantic`), Builds mit `arduino-cli` (ESP32-Core 3.3.5, `esp32:esp32:esp32:CPUFreq=160`, `--warnings all`).
+Host-Tests und Builds (vor den Hardwaretests oben). Host-Tests auf macOS (Apple clang, `-std=c++11 -Wall -Wextra -Wpedantic`), Builds mit `arduino-cli` (ESP32-Core 3.3.5, `esp32:esp32:esp32:CPUFreq=160`, `--warnings all`).
 
 - **Ausgeführt und bestanden:** `test_snake` – „Alle 67 Tests bestanden“ (GAME-01: Start, Bewegung in alle Richtungen, Umkehrsperre, 1500+ Schritte über das ganze 32×16-Feld mit Ringpuffer-Überlauf; GAME-02: Fressen, Wachstum, Futter nie auf der Schlange bei 200 Seeds, letztes freies Feld → „gewonnen“; GAME-03: Wand an allen vier Rändern, Selbstkollision, Kopf ins nachrückende Schwanzfeld erlaubt, `SPIEL_VORBEI` nach Spielende; GAME-04: Joystick-Richtung → Snake, NEUTRAL = geradeaus; `zeichne()` nur über den Writer).
-- **Ausgeführt und bestanden:** `test_joystickrichtung` – „Alle 29 Tests bestanden“ (JOY-02: vier Richtungen, Totzone, dominante Achse, Hysterese an der Schwelle und in der Diagonale, gemessene Ruhelage, Invertieren/Achsentausch).
+- **Ausgeführt und bestanden:** `test_joystickrichtung` – „Alle 39 Tests bestanden“ (JOY-02: vier Richtungen, Totzone, dominante Achse, Hysterese an der Schwelle und in der Diagonale, gemessene Ruhelage, Invertieren/Achsentausch; seit dem Hardwaretest auch Rückfeder-Sperre mit Messwerten, Sperre nur für die Gegenrichtung, `millis()`-Überlauf).
 - **Ausgeführt und bestanden:** `test_joystick` – „Alle 12 Tests bestanden“ (Joystick-Klasse mit simulierten Pins: `INPUT_PULLUP`, X/Y roh und unabhängig, Ruhe ohne Ereignis, kurz genau einmal nach dem Loslassen, lang genau einmal beim Halten und danach kein Kurz-Ereignis, Prellen 30 ms, Grenze 999/1000 ms). Damit sind die bisher „geplanten“ Tastertests unten auf dem Host erledigt.
 - **Nicht ausgeführt:** `millis()`-Überlauf der Joystick-Klasse – auf dem Mac ist `unsigned long` 64 Bit, auf dem ESP32 32 Bit; ein Host-Test wäre nicht aussagekräftig.
 - **Ausgeführt und bestanden:** `test_dhtmesswert` – „Alle 12 Tests bestanden“ (Grenzen −40…80 °C / 0…100 %, NaN/unendlich, Reihenfolge der Fehler).
 - **Ausgeführt und bestanden:** Alle bisherigen Host-Tests auf dem Branch weiter grün (`test_wlanreconnect` 17, `test_wetterparser` 24, `test_ledmatrix`, `test_ledtext`, `test_ledscroller`) und `python3 -m unittest discover -s scripts/tests` OK.
 - **Ausgeführt und bestanden:** Builds ohne Warnungen im eigenen Code: `Software/Joystick/` (289607 Bytes = 22 % Flash), `Software/DHT22_Test/` (285151 Bytes = 21 %, DHT sensor library 1.4.7), `Software/SensorSheets/` (1034139 Bytes = 78 %, mit Platzhalter-`secrets.h` aus der Vorlage, danach gelöscht), `Software/SnakeTask/` (371435 Bytes = 28 %, FastLED 3.10.9). Einzige Warnung beim SnakeTask stammt aus FastLED/ESP-IDF (`periph_ctrl.h` veraltet).
 - **Ausgeführt und bestanden:** `cmp` aller Header-Kopien in `Software/SnakeTask/` und `Software/SensorSheets/` gegen die Originale: identisch. `Software/Joystick/Joystick.h` entspricht der Klasse in `Software/class.cpp` (einziger Unterschied: ein leerer Kommentar `//` entfernt).
-- **Geplant (Hardware, JOY-01/02):** `Software/Joystick/` hochladen; Min/Max je Achse in allen vier Endlagen, Achsenrichtung, kurzer/langer Druck; erkannte Richtung mit Hebel vergleichen, ggf. `invertiereX/Y`/`tauscheAchsen`/`schwelle` anpassen.
-- **Geplant (Hardware, SENSOR-01/02):** `Software/DHT22_Test/` hochladen; gemeldeten GPIO in `docs/HARDWARE.md` eintragen; Werte mit Raumthermometer vergleichen (plausibel?), Fehlerquote beobachten.
 - **Geplant (Hardware, CLOUD-02):** `Software/SensorSheets/` mit eigener `secrets.h` hochladen; erste Zeile im Blatt `dht22` nach WLAN + erster Messung, danach alle 10 min; DHT22 abziehen → „Messwert … alt“, keine Sendung.
 - **Geplant (Hardware, GAME-04/05):** `Software/SnakeTask/` hochladen; Startbild, Steuerung in alle Richtungen, Futter/Wachstum/Tempo, Game Over an Wand und am eigenen Körper, Pause (kurz), Neustart (lang), Darstellung über den Panelübergang (Zeile 7/8).
 

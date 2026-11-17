@@ -94,11 +94,11 @@ Details und Einrichtung: `docs/SHEETS.md`. ESP32 → HTTPS-POST (JSON `{"typ":�
 
 ## Joystick-Richtungen (JOY-01/02)
 
-`Software/Joystick/Joystick.h` ist die unveränderte Klasse aus `Software/class.cpp` als einbindbarer Header (Rohwerte, REQ-010). `Software/Joystick/JoystickRichtung.h` leitet daraus ohne Arduino-Abhängigkeit `UP`/`DOWN`/`LEFT`/`RIGHT`/`NEUTRAL` ab: Abstand zur beim Start gemessenen Ruhelage, Totzone `schwelle` (Start 1000 bei angenommenen 12 Bit), dominante Achse statt Diagonalen und `hysterese` gegen Flattern. Größeres X = RIGHT, größeres Y = DOWN; bis JOY-01 auf Hardware bestätigt ist, lassen sich Achsen über `invertiereX`/`invertiereY`/`tauscheAchsen` anpassen. `Software/Joystick/Joystick.ino` ist der Hardwaretest (Serial).
+`Software/Joystick/Joystick.h` ist die unveränderte Klasse aus `Software/class.cpp` als einbindbarer Header (Rohwerte, REQ-010). `Software/Joystick/JoystickRichtung.h` leitet daraus ohne Arduino-Abhängigkeit `UP`/`DOWN`/`LEFT`/`RIGHT`/`NEUTRAL` ab: Abstand zur beim Start gemessenen Ruhelage, Totzone `schwelle` (Start 1000 bei angenommenen 12 Bit), dominante Achse statt Diagonalen und `hysterese` gegen Flattern. Größeres X = RIGHT, größeres Y = DOWN (auf Hardware bestätigt, `docs/HARDWARE.md`); für andere Einbaulagen gibt es `invertiereX`/`invertiereY`/`tauscheAchsen`. Rückfeder-Sperre: Nach dem Verlassen einer Richtung wird deren Gegenrichtung `rueckfederSperreMs` (250 ms) lang ignoriert, weil der Hebel beim Loslassen über die Mitte schwingt. `auswerten(x, y, millis())` bekommt dafür die Zeit. `Software/Joystick/Joystick.ino` ist der Hardwaretest (Serial).
 
 ## DHT22 (SENSOR-01/02)
 
-`Software/DHT22_Test/DHT22_Test.ino` (Adafruit „DHT sensor library“) sucht beim Start den Datenpin: GPIO 13 und weitere freie GPIOs werden einmal abgefragt; belegte (Joystick, Panels, externer Joystick), Boot-Strapping-, Flash- und reine Eingangspins werden ausgelassen. Danach liest er alle 2,5 s Temperatur und Luftfeuchtigkeit. `DhtMesswert.h` (ohne Arduino) prüft jeden Wert (NaN → keine Antwort, Grenzen laut Datenblatt −40…80 °C, 0…100 %).
+`Software/DHT22_Test/DHT22_Test.ino` (Adafruit „DHT sensor library“) liest GPIO 13 (bestätigt); mit `PIN_SUCHE = true` sucht er beim Start den Datenpin: GPIO 13 und weitere freie GPIOs werden einmal abgefragt; belegte (Joystick, Panels, externer Joystick), Boot-Strapping-, Flash- und reine Eingangspins werden ausgelassen. Danach liest er alle 2,5 s Temperatur und Luftfeuchtigkeit. `DhtMesswert.h` (ohne Arduino) prüft jeden Wert (NaN → keine Antwort, Grenzen laut Datenblatt −40…80 °C, 0…100 %).
 
 ## DHT22 → Google Sheets (CLOUD-02)
 
@@ -112,7 +112,7 @@ Details und Einrichtung: `docs/SHEETS.md`. ESP32 → HTTPS-POST (JSON `{"typ":�
 
 - Schnittstelle für die Anzeige (Modus SENSOR, INT-01): `sensorLesen(SensorDaten&)` liefert eine Kopie.
 - Intervall 10 min: Raumklima ändert sich langsam, 144 Zeilen/Tag, weit unter den Apps-Script-Grenzen (`docs/SHEETS.md`).
-- `DHT_PIN` ist bis SENSOR-01 nur der Kandidat GPIO 13.
+- `DHT_PIN` = GPIO 13 (SENSOR-01 bestätigt).
 
 ## Snake (GAME-01 bis GAME-05)
 

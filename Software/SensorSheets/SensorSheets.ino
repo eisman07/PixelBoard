@@ -29,7 +29,7 @@
 #include "SheetsClient.h"
 #include "DhtMesswert.h"
 
-const uint8_t DHT_PIN = 13;  // TODO: erst nach SENSOR-01 (Software/DHT22_Test/) bestaetigt
+const uint8_t DHT_PIN = 13;  // bestaetigt 2026-11-17 (SENSOR-01, docs/HARDWARE.md)
 const uint32_t MESS_INTERVALL_MS = 5000;                // DHT22: mindestens 2 s
 const uint32_t SENDE_INTERVALL_MS = 10UL * 60 * 1000;   // 10 min
 const uint32_t MAX_WERT_ALTER_MS = 60UL * 1000;         // aelter -> nicht senden (Sensor ausgefallen)
