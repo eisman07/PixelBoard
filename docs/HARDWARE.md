@@ -30,6 +30,7 @@
 | GPIO 32 | Externer Joystick X | Nein |
 | GPIO 33 | Externer Joystick Y | Nein |
 | GPIO 27 | Externer Joystick SW | Nein |
+| GPIO 13 | DHT22 Daten (seit 2026-11-17 bestätigt) | Ja |
 
 Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` konfiguriert und mit negativer Logik ausgewertet. Die Pins für Panels und externen Joystick sind bestätigte Projekt-Hardware, werden in der aktuellen Aufgabe aber nicht implementiert.
 
@@ -40,6 +41,19 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 - **Hardwaretest 2026-11-10:** Beide Panels sind gleich ausgerichtet; bei beiden sitzt LED 0 oben links und LED 1 direkt darunter. Eine frühere Dokumentationsangabe, das untere Panel sei um 180° gedreht, war falsch.
 - Jedes Panel hat einen eigenen Datenpin: oberes Panel GPIO 25, unteres Panel GPIO 26.
 - DHT22 zur Messung von Temperatur und Luftfeuchtigkeit ist Teil der Projekt-Hardware.
+
+### DHT22 (SENSOR-01/02, 2026-11-17, Koray)
+
+- **Bestätigt:** Datenpin **GPIO 13**. Die Pinsuche in `Software/DHT22_Test/` bekam nur an GPIO 13 eine Antwort (übrige Kandidaten 4, 5, 15–19, 21–23 ohne Antwort).
+- Bauform: einzelner DHT22 mit 4 Beinchen (Gitter nach vorn, von links): 1 VCC → **3V3**, 2 DATA → **GPIO 13**, 3 frei, 4 GND → **GND**. Ein externer 10-kΩ-Pull-up war nicht nötig; der interne Pull-up (`INPUT_PULLUP` der Adafruit-Library) reichte bei ca. 20 cm Kabel (0 Fehler in 11 Messungen).
+- **Achtung Verdrahtung (Fehler beim ersten Anschluss):** Auf dem Schraubklemmen-Adapter liegen direkt unter `GND` und `P13` die Flash-Pins `SD2`, `SD3` (und `CMD`). Steckte das DHT22-GND-Kabel auf `SD3`, startete der ESP32 nicht mehr (`invalid header: 0xffffffff` in Endlosschleife, `esptool flash-id`: Hersteller `ff`, Gerät `ffff`). Nach Umstecken auf `GND` normal (Flash `5e`/`4016`, 4 MB). Kein Schaden. `SD0`–`SD3`, `CMD`, `CLK` nie belegen.
+
+### Joystick (JOY-01/02, 2026-11-17, Koray)
+
+- Anschluss (5-Pin-Modul): `GND` → GND, `+5V` → **3V3** (nicht 5 V, sonst bis 5 V an GPIO 34/35), `VRx` → GPIO 34, `VRy` → GPIO 35, `SW` → GPIO 14. 3V3 teilt sich die Klemme mit dem DHT22.
+- **Bestätigt:** ADC 12 Bit, beide Achsen nutzen **0–4095** (Min/Max in allen vier Endlagen gemessen). Ruhelage X ≈ 1988–1989, Y ≈ 2048–2049, Rauschen in Ruhe ca. ±40.
+- **Bestätigt:** Hebel nach oben → Y klein, unten → Y groß, links → X klein, rechts → X groß (Blick wie auf die Matrix). Keine Invertierung nötig.
+- **Befund:** Beim Loslassen federt der Hebel über die Mitte hinaus (nach RIGHT kurz X = 838, < 100 ms). Ohne Gegenmaßnahme wird das als Gegenrichtung erkannt; `JoystickRichtung.h` sperrt deshalb die Gegenrichtung 250 ms nach dem Verlassen einer Richtung.
 
 ### CPU-Takt des ESP32-Boards (2026-11-10, Clemens)
 
@@ -57,11 +71,13 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 - **Bestätigt laut Nutzer (2026-11-10):** Diagnose markiert bei beiden Panels LED 0 oben links und LED 1 darunter. Nach Entfernen der zuvor angenommenen 180°-Drehung läuft „PIXELBOARD“ aufrecht und durchgehend über beide Panels; die logische Anordnung ist 32×16.
 - **Noch nicht geprüft:** Systematischer Test der vier Matrixecken. Die genaue Versorgung und die Farbreihenfolge bleiben UNKNOWN.
 
+### WLAN für den ESP32 (2026-11-17, Koray)
+
+- Der ESP32 empfängt nur **2,4 GHz**. Handy-Hotspots senden oft nur auf 5 GHz und sind dann im Scan unsichtbar (Status 1 „SSID nicht gefunden“). Google Pixel: Hotspot-Einstellung „Kompatibilität erweitern“ einschalten; iPhone: „Kompatibilität maximieren“.
+- `Reason: 15 - 4WAY_HANDSHAKE_TIMEOUT` in der Debug-Ausgabe (`DebugLevel=debug`) bedeutet bei WPA2 ein falsches Passwort.
+
 ## Unbekannt
 
-- `UNKNOWN`: ADC-Auflösung und Wertebereich. `Software/Joystick/` gibt Min/Max je Achse aus (JOY-01, noch nicht auf Hardware ausgeführt); `JoystickRichtung.h` nimmt bis dahin 12 Bit (0–4095) an.
-- `UNKNOWN`: Konkrete ESP32-Boardvariante.
+- `UNKNOWN`: Konkrete ESP32-Boardvariante (Modul laut Aufdruck ESP-WROOM-32 auf Schraubklemmen-Adapter, Foto 2026-11-17).
 - `UNKNOWN`: Weitere elektrische Eigenschaften des Joystick-Moduls und seiner Potentiometer.
-- `UNKNOWN`: Orientierung und physische Richtung der Achsen. Die aktuelle Aufgabe verlangt keine Achseninvertierung.
-- `TODO`: GPIO 13 als Datenpin des DHT22 ist noch nicht bestätigt. `Software/DHT22_Test/` sucht den Pin automatisch (GPIO 13, 4, 5, 15, 16, 17, 18, 19, 21, 22, 23) und meldet ihn seriell; Ergebnis hier eintragen (SENSOR-01, noch nicht auf Hardware ausgeführt).
 - `UNKNOWN`: Farbreihenfolge der WS2812 (z. B. GRB) und Stromversorgung der Panels.

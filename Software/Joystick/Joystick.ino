@@ -70,7 +70,7 @@ void loop() {
   }
 
   const JoystickRichtung::Richtung vorher = richtung.aktuell();
-  const JoystickRichtung::Richtung jetzt = richtung.auswerten(x, y);
+  const JoystickRichtung::Richtung jetzt = richtung.auswerten(x, y, millis());
   if (jetzt != vorher) {
     Serial.printf("Richtung: %s (X %d, Y %d)\n", JoystickRichtung::text(jetzt), x, y);
   }

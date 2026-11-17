@@ -16,8 +16,8 @@
 #include <DHT.h>
 #include "DhtMesswert.h"
 
-const uint8_t DHT_PIN = 13;  // TODO: Kandidat, bis SENSOR-01 auf Hardware bestaetigt ist
-const bool PIN_SUCHE = true;  // nach Bestaetigung auf false setzen
+const uint8_t DHT_PIN = 13;   // bestaetigt per Pinsuche am 2026-11-17 (SENSOR-01, docs/HARDWARE.md)
+const bool PIN_SUCHE = false;  // true: beim Start alle KANDIDATEN abfragen (z. B. nach Umbau)
 const uint8_t KANDIDATEN[] = {13, 4, 5, 15, 16, 17, 18, 19, 21, 22, 23};
 const unsigned long MESS_INTERVALL_MS = 2500;  // DHT22: mindestens 2 s
 

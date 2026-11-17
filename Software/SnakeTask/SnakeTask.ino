@@ -85,7 +85,7 @@ void eingabeTask(void *) {
     }
 
     const JoystickRichtung::Richtung vorher = erkennung.aktuell();
-    const JoystickRichtung::Richtung jetzt = erkennung.auswerten(joystick.getX(), joystick.getY());
+    const JoystickRichtung::Richtung jetzt = erkennung.auswerten(joystick.getX(), joystick.getY(), millis());
     if (jetzt != vorher && jetzt != JoystickRichtung::Richtung::NEUTRAL) {
       xQueueSend(richtungQueue, &jetzt, 0);  // nur Wechsel melden, Halten erzeugt keine Flut
     }
