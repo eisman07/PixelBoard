@@ -65,3 +65,7 @@ if (e != Sheets::OK) Serial.println(Sheets::text(e));
 ## Standalone-Test
 
 `Software/Sheets_Test/Sheets_Test.ino` sendet nach dem WLAN-Verbinden sofort und dann jede Minute eine Zeile in das Blatt `test` (laufende Nummer, WLAN-Signalstärke in dBm, Laufzeit in s), insgesamt 5 Zeilen. Kein DHT22 nötig. Ergebnisse: `docs/TESTS.md`.
+
+## CLOUD-02: DHT22-Werte (Koray, 2026-11-17)
+
+`Software/SensorSheets/` sendet mit `Sheets::senden(SHEETS_URL, "dht22", {Temperatur, Luftfeuchtigkeit}, 2, http)` ins Tabellenblatt **`dht22`**: `Zeitstempel | dht22 | °C | %`. Erste Zeile, sobald WLAN und eine gültige Messung da sind, danach alle **10 min** (144 Zeilen pro Tag). Ein Messwert älter als 60 s wird nicht gesendet; bei `VERBINDUNG`/`KEIN_WLAN` gibt es einen zweiten Versuch nach 5 s. Eigene `secrets.h` im Sketch-Ordner (Vorlage `secrets.example.h`), WLAN muss 2,4 GHz sein (`docs/HARDWARE.md`). Testergebnisse: `docs/TESTS.md`.

@@ -4,6 +4,7 @@ Stand: 2026-11-17 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
 
+- **2026-11-17 abends, CLOUD-02 DONE (PR #11):** `Software/SensorSheets/` sendet DHT22-Werte alle 10 min ins Blatt `dht22` (2 Sendungen „OK“, Abstand 10 min, WLAN-Ausfälle überstanden). WLAN-Lehre: ESP32 nur 2,4 GHz (Pixel: „Kompatibilität erweitern“), Reason 15 = falsches Passwort (`docs/HARDWARE.md`). `secrets.h` nur lokal. GAME-04/05 bleiben offen (Panels auf Wunsch übersprungen).
 - **2026-11-17 nachmittags, Hardwaretests (PR #11):** SENSOR-01/02 und JOY-01/02 auf dem ESP32 DONE (DHT22 an GPIO 13, 24,9 °C/39 %; Joystick 0–4095, Achsen bestätigt). JOY-02-Fehler beim Losschnappen (falsche Gegenrichtung) mit 250-ms-Sperre behoben. Beim ersten Anschluss steckte DHT22-GND auf Flash-Pin `SD3` → ESP32 bootete nicht, nach Umstecken ok (`docs/HARDWARE.md`). Offen: CLOUD-02 (`secrets.h` liegt bei eisman), GAME-04/05 (Panels nicht angeschlossen).
 - **2026-11-17, Koray (Dev 3), Branch `koray-dev3-sensor-joystick-snake`:** Alle 10 Dev-3-Tickets programmiert. GAME-01–03 DONE (Host-Test `test_snake`, 67 Tests). SENSOR-01/02, JOY-01/02, GAME-04/05, CLOUD-02 IN PROGRESS: Code fertig, alle vier Sketches (`Software/Joystick/`, `DHT22_Test/`, `SensorSheets/`, `SnakeTask/`) kompilieren mit `CPUFreq=160`, Hardwaretests offen (kein ESP32 angeschlossen). 4 neue Host-Tests bestanden, alle alten weiter grün (`docs/TESTS.md`). FastLED 3.10.9 lokal per `arduino-cli` installiert.
 - Neu auf `origin/koray`: `ce635dd` (2026-11-10, `esp-borad.prt.5` im Repo-Root, Branch auf altem Stand `83ada20`) – kein PR, nicht in main.
@@ -58,7 +59,7 @@ Stand: 2026-11-17 (Details in `KANBAN.md` und `docs/`)
 
 ## Nächste Schritte
 
-- Koray: `secrets.h` von eisman nach `Software/SensorSheets/` kopieren und CLOUD-02 testen (Blatt `dht22`); LED-Panels anschließen und `Software/SnakeTask/` testen (GAME-04/05); Ergebnisse in `docs/TESTS.md`/`docs/HARDWARE.md`, Tickets in `KANBAN.md` auf DONE. Danach INT-01–03 im Team (Snake auf DisplayTask LED-07 umstellen).
+- Koray: Zeilen im Blatt `dht22` ansehen; LED-Panels anschließen und `Software/SnakeTask/` testen (GAME-04/05); Ergebnisse in `docs/TESTS.md`/`docs/HARDWARE.md`, Tickets in `KANBAN.md` auf DONE. Danach INT-01–03 im Team (Snake auf DisplayTask LED-07 umstellen).
 - Nächste Schritte: Team über CPU-Takt 160 MHz informieren; Zuständigkeit CLOUD-01 mit Koray klären (`KANBAN.md` vs. Team-Board); Sichtprüfung der Testzeilen im Sheet; danach INT-01–03 im Team (Schnittstellen `wetterLesen()`/`uhrzeitLesen()` für DisplayTask). Branches `clemens-dev2-netzwerk`, `noah-asm-integration` können gelöscht werden. Team-Board: NET-02 ggf. nachtragen. Standort fürs Wetter im Team klären (`VERMUTUNG` Innsbruck). Team-Board: Karte „NTP-Uhrzeit“ verschieben. Team-Board-Karte „WLAN-Verbindung“ auf erledigt schieben (manuell).
 
 - Korays `esp-borad.prt.5` (Tippfehler „borad“?) unter `Hardware/Pixelboard/` mit festem Namen übernehmen – Name/Inhalt mit Koray klären (`VERMUTUNG`: ESP32-Board-Modell).

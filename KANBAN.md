@@ -1,6 +1,6 @@
 # PixelBoard Kanban
 
-Stand: 17.11.2026 (Koray: SENSOR-01/02, JOY-01/02, GAME-01–03 erledigt; GAME-04/05 und CLOUD-02 programmiert, Hardwaretest offen. Clemens: alle Einzeltickets erledigt – NET-01/02, TIME-01/02, WEATHER-01–04, CLOUD-01). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
+Stand: 17.11.2026 (Koray: SENSOR-01/02, JOY-01/02, GAME-01–03, CLOUD-02 erledigt; GAME-04/05 programmiert, Test auf der Matrix offen. Clemens: alle Einzeltickets erledigt – NET-01/02, TIME-01/02, WEATHER-01–04, CLOUD-01). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
 
 ## Team
 
@@ -33,7 +33,7 @@ Zusätzliche Regeln:
 
 ## Aktueller Stand
 
-Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED-Mapping mit bestandenem Host-Test, FastLED-Adapter, zentrale `setPixel`-Schnittstelle, 3×5-Schrift und nicht-blockierende Laufschrift sind vorhanden. Am 10.11.2026 wurden auf beiden 8×32-Panels LED 0 oben links und LED 1 darunter bestätigt; beide Panels sind gleich ausgerichtet. Die korrigierte Laufschrift läuft aufrecht über den Übergang der 32×16-Matrix. Offen bleibt der systematische XY-Eckpixeltest (LED-02). Netzwerk, Zeit, Wetter und CLOUD-01 sind erledigt (Clemens). Seit 17.11.2026 liegen Korays Sensor-, Joystick-, Sheets- und Snake-Programme vor; DHT22 (GPIO 13) und Joystick sind auf dem ESP32 bestätigt, das Snake-Modell (GAME-01–03) per Host-Test abgeschlossen. Offen: Snake auf der Matrix (GAME-04/05) und die Sheets-Sendung (CLOUD-02).
+Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED-Mapping mit bestandenem Host-Test, FastLED-Adapter, zentrale `setPixel`-Schnittstelle, 3×5-Schrift und nicht-blockierende Laufschrift sind vorhanden. Am 10.11.2026 wurden auf beiden 8×32-Panels LED 0 oben links und LED 1 darunter bestätigt; beide Panels sind gleich ausgerichtet. Die korrigierte Laufschrift läuft aufrecht über den Übergang der 32×16-Matrix. Offen bleibt der systematische XY-Eckpixeltest (LED-02). Netzwerk, Zeit, Wetter und CLOUD-01 sind erledigt (Clemens). Seit 17.11.2026 liegen Korays Sensor-, Joystick-, Sheets- und Snake-Programme vor; DHT22 (GPIO 13) und Joystick sind auf dem ESP32 bestätigt, das Snake-Modell (GAME-01–03) per Host-Test abgeschlossen. Die DHT22-Werte gehen alle 10 min ins Google Sheet (CLOUD-02). Offen: Snake auf der Matrix (GAME-04/05).
 
 ### Phasen
 
@@ -69,7 +69,7 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED
 | JOY-01 | Joystick auf echter Hardware testen | Koray | 02.10.2026 | – | DONE (2026-11-17) |
 | JOY-02 | Joystick-Richtungen ableiten | Koray | 06.10.2026 | JOY-01 | DONE (2026-11-17) |
 | GAME-01 | Snake-Datenmodell | Koray | 06.10.2026 | – | DONE (2026-11-17) |
-| CLOUD-02 | DHT22-Daten in Google Sheets | Koray | 09.10.2026 | SENSOR-02, CLOUD-01 | IN PROGRESS (Code fertig, Hardware-/Sheet-Test ausstehend) |
+| CLOUD-02 | DHT22-Daten in Google Sheets | Koray | 09.10.2026 | SENSOR-02, CLOUD-01 | DONE (2026-11-17) |
 | GAME-02 | Futter und Wachstum | Koray | 09.10.2026 | GAME-01 | DONE (2026-11-17) |
 | GAME-03 | Kollision / Game Over | Koray | 09.10.2026 | GAME-01 | DONE (2026-11-17) |
 | GAME-04 | Joystick mit Snake verbinden | Koray | 09.10.2026 | GAME-01, JOY-02 | IN PROGRESS (Host-Tests bestanden, Hardwaretest ausstehend) |
@@ -441,7 +441,7 @@ Snake zunächst unabhängig von echter LED-Hardware entwickeln: Spielfeld, Schla
 **Verantwortlich:** Koray  
 **Deadline:** 09.10.2026  
 **Abhängigkeiten:** SENSOR-02, CLOUD-01  
-**Status:** IN PROGRESS – `Software/SensorSheets/` (FreeRTOS: WlanTask, SensorTask alle 5 s, SheetsTask alle 10 min mit `Sheets::senden(…, "dht22", {°C, %})` und einer Wiederholung bei Verbindungsfehler); kompiliert (2026-11-17). Offen: auf ESP32 mit eigener `secrets.h` testen und Zeilen im Blatt `dht22` prüfen.
+**Status:** DONE – `Software/SensorSheets/` auf dem ESP32: Sendungen ins Blatt `dht22` mit „OK (HTTP 200)“, Abstand genau 10 min, WLAN-Ausfälle ohne Absturz überstanden, 132 Messungen ohne Fehler (`docs/TESTS.md`, 2026-11-17). Sichtprüfung im Sheet durch Nutzer offen.
 
 #### Beschreibung
 
@@ -603,6 +603,7 @@ Das Gesamtsystem auf echter Hardware testen: Uhr, Wetter, Sensor, Google Sheets,
 | CLOUD-01: Testwerte vom ESP32 per Apps-Script-Web-App ins Google Sheet, Sende-Funktion für CLOUD-02 (10.11.2026) | `Software/Sheets_Test/`, `docs/SHEETS.md` |
 | SENSOR-01/02: DHT22 an GPIO 13 bestätigt, Temperatur/Feuchte plausibel (17.11.2026) | `Software/DHT22_Test/`, `docs/HARDWARE.md`, `docs/TESTS.md` |
 | JOY-01/02: Joystick 0–4095, Achsen, kurz/lang, Richtungen mit Rückfeder-Sperre auf Hardware (17.11.2026) | `Software/Joystick/`, `docs/HARDWARE.md`, `docs/TESTS.md` |
+| CLOUD-02: DHT22-Werte alle 10 min ins Blatt `dht22`, auf ESP32 bestätigt (17.11.2026) | `Software/SensorSheets/`, `docs/SHEETS.md`, `docs/TESTS.md` |
 | GAME-01: Snake-Datenmodell (32×16, Ringpuffer, Bewegung, Umkehrsperre), Host-Tests bestanden (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |
 | GAME-02: Futter auf freien Feldern, Fressen, Wachstum (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |
 | GAME-03: Wand-/Selbstkollision, Game Over (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |

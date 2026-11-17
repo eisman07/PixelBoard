@@ -71,6 +71,11 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 - **Bestätigt laut Nutzer (2026-11-10):** Diagnose markiert bei beiden Panels LED 0 oben links und LED 1 darunter. Nach Entfernen der zuvor angenommenen 180°-Drehung läuft „PIXELBOARD“ aufrecht und durchgehend über beide Panels; die logische Anordnung ist 32×16.
 - **Noch nicht geprüft:** Systematischer Test der vier Matrixecken. Die genaue Versorgung und die Farbreihenfolge bleiben UNKNOWN.
 
+### WLAN für den ESP32 (2026-11-17, Koray)
+
+- Der ESP32 empfängt nur **2,4 GHz**. Handy-Hotspots senden oft nur auf 5 GHz und sind dann im Scan unsichtbar (Status 1 „SSID nicht gefunden“). Google Pixel: Hotspot-Einstellung „Kompatibilität erweitern“ einschalten; iPhone: „Kompatibilität maximieren“.
+- `Reason: 15 - 4WAY_HANDSHAKE_TIMEOUT` in der Debug-Ausgabe (`DebugLevel=debug`) bedeutet bei WPA2 ein falsches Passwort.
+
 ## Unbekannt
 
 - `UNKNOWN`: Konkrete ESP32-Boardvariante (Modul laut Aufdruck ESP-WROOM-32 auf Schraubklemmen-Adapter, Foto 2026-11-17).

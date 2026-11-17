@@ -10,8 +10,12 @@ ESP32 an `/dev/cu.usbserial-0001`, Sketches mit `CPUFreq=160` hochgeladen, serie
 - **Ausgeführt und bestanden (JOY-01):** Ruhelage X = 1989, Y = 2049; nach allen vier Endlagen Min/Max X 0..4095, Y 0..4095. Oben → Y 553, unten → Y 3248, links → X 727, rechts → X 3248 (je beim Überschreiten der Schwelle). Kurz gedrückt → genau ein „kurz“ (59,3 s), lang gedrückt → genau ein „lang“ (63,8 s), kein zusätzliches „kurz“.
 - **Ausgeführt, fehlgeschlagen → behoben (JOY-02):** UP/DOWN/LEFT/RIGHT richtig erkannt, aber beim Loslassen von RIGHT kurz falsches **LEFT** (X = 838) durch Überschwingen des Hebels. Behoben mit 250-ms-Sperre der Gegenrichtung (`JoystickRichtung.h`, 10 neue Host-Tests, u. a. mit den gemessenen Werten).
 - **Ausgeführt und bestanden (JOY-02, nach Fix):** Je 3× kräftig nach rechts/links/oben/unten gedrückt und losschnappen lassen: 12 Ereignisse, genau 3× RIGHT, LEFT, UP, DOWN, jeweils gefolgt von NEUTRAL, keine Gegenrichtung.
-- **Nicht ausgeführt (CLOUD-02):** `secrets.h` (WLAN, `SHEETS_URL`) liegt nicht auf diesem Mac; eisman hat sie lokal.
-- **Nicht ausgeführt (GAME-04/05):** LED-Panels nicht angeschlossen.
+- **Ausgeführt und bestanden (CLOUD-02, Empfänger):** `curl` (GET) an die Web-App von eisman: `{"ok":true,"text":"PixelBoard-Empfaenger bereit"}`. `secrets.h` nur lokal in `Software/SensorSheets/` (`git status --ignored`: `!!`).
+- **Ausgeführt, fehlgeschlagen → behoben (CLOUD-02, WLAN):** (1) Hotspot „ClePhone“ und (2) „Pixel_9671“ im Scan nicht sichtbar (Status 1), weil die Handys nur auf 5 GHz sendeten; der ESP32 kann nur 2,4 GHz. Am Pixel „Kompatibilität erweitern“ eingeschaltet → sichtbar auf Kanal 11. (3) Danach Status 4/6, Debug-Ausgabe (`DebugLevel=debug`): `Reason: 15 - 4WAY_HANDSHAKE_TIMEOUT` = falsches Passwort (Punkt am Ende fehlte). Nach Korrektur verbunden. Der SensorTask lief während aller WLAN-Fehlversuche ungestört alle 5 s weiter, die WLAN-Wartezeiten 2/4/8/16 s wie bei NET-02.
+- **Ausgeführt und bestanden (CLOUD-02, Sendung):** Erste Sendung 14,7 s nach dem Start: „[SHEETS] 24.1 °C, 40.3 % -> OK (HTTP 200, 9238 ms, Versuch 1)“. „OK“ heißt: das Skript hat nach `appendRow` `{"ok":true}` geantwortet. Messungen während der 9 s Sendedauer weiter pünktlich (13,4 s → 18,4 s).
+- **Ausgeführt und bestanden (CLOUD-02, Intervall, 11-min-Mitschnitt):** Sendung 1 bei 15,5 s (Ende 22,9 s, 24,2 °C / 39,3 %, OK, 7,5 s), Sendung 2 bei 615,5 s (Ende 625,3 s, 23,9 °C / 39,8 %, OK, 9,8 s) → Abstand genau 10 min (`vTaskDelayUntil`). Dazwischen fiel der Hotspot zweimal weg (Versuche 3–5 ab 51 s, 6–14 ab 283 s, Wartezeiten bis 30 s); WLAN kam jeweils von selbst zurück, die 2. Sendung lief danach ohne Wiederholung durch. 132 Sensor-Messungen, 0 Fehler.
+- **Nicht ausgeführt:** Sichtprüfung der Zeilen im Blatt `dht22` (Nutzer); Sendung genau während eines WLAN-Ausfalls (Wiederholung nach 5 s) nicht beobachtet.
+- **Nicht ausgeführt (GAME-04/05):** LED-Panels auf Wunsch übersprungen.
 
 ## Koray (Dev 3): Joystick, DHT22, Sheets, Snake (2026-11-17)
 
@@ -25,7 +29,7 @@ Host-Tests und Builds (vor den Hardwaretests oben). Host-Tests auf macOS (Apple 
 - **Ausgeführt und bestanden:** Alle bisherigen Host-Tests auf dem Branch weiter grün (`test_wlanreconnect` 17, `test_wetterparser` 24, `test_ledmatrix`, `test_ledtext`, `test_ledscroller`) und `python3 -m unittest discover -s scripts/tests` OK.
 - **Ausgeführt und bestanden:** Builds ohne Warnungen im eigenen Code: `Software/Joystick/` (289607 Bytes = 22 % Flash), `Software/DHT22_Test/` (285151 Bytes = 21 %, DHT sensor library 1.4.7), `Software/SensorSheets/` (1034139 Bytes = 78 %, mit Platzhalter-`secrets.h` aus der Vorlage, danach gelöscht), `Software/SnakeTask/` (371435 Bytes = 28 %, FastLED 3.10.9). Einzige Warnung beim SnakeTask stammt aus FastLED/ESP-IDF (`periph_ctrl.h` veraltet).
 - **Ausgeführt und bestanden:** `cmp` aller Header-Kopien in `Software/SnakeTask/` und `Software/SensorSheets/` gegen die Originale: identisch. `Software/Joystick/Joystick.h` entspricht der Klasse in `Software/class.cpp` (einziger Unterschied: ein leerer Kommentar `//` entfernt).
-- **Geplant (Hardware, CLOUD-02):** `Software/SensorSheets/` mit eigener `secrets.h` hochladen; erste Zeile im Blatt `dht22` nach WLAN + erster Messung, danach alle 10 min; DHT22 abziehen → „Messwert … alt“, keine Sendung.
+- **Geplant (Hardware, CLOUD-02):** DHT22 abziehen → „Messwert … alt“, keine Sendung.
 - **Geplant (Hardware, GAME-04/05):** `Software/SnakeTask/` hochladen; Startbild, Steuerung in alle Richtungen, Futter/Wachstum/Tempo, Game Over an Wand und am eigenen Körper, Pause (kurz), Neustart (lang), Darstellung über den Panelübergang (Zeile 7/8).
 
 ## CLOUD-01 Google-Sheets-Anbindung (2026-11-10)
