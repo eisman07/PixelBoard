@@ -1,5 +1,11 @@
 # Tests
 
+## LED-02 XY-Mapping auf der Matrix (2026-11-24)
+
+- **Ausgeführt und bestanden:** Host-Test `test_ledmatrix` – „Alle Tests bestanden“ (Erwartungswerte unverändert: Ecken 0/255/263/504, Übergang (0,8) = 256, (31,8) = 511).
+- **Ausgeführt und bestanden:** Build `Software/LedEckenTest/` mit `arduino-cli` (ESP32-Core 3.3.7, `CPUFreq=160`, `--warnings all`): 361899 Bytes = 27 % Flash, keine Warnung im eigenen Code; `cmp` der Kopien `LedDisplay.h/.cpp`, `LedMatrix.h` gegen `Software/LedMatrix/`: identisch.
+- **Ausgeführt und bestanden (Hardware):** Upload an `/dev/cu.usbserial-0001`, beide Panels (oben GPIO 25, unten GPIO 26). Seriell erscheinen die 5 Phasen im 4-s-Takt. Laut Nutzer alle richtig: (1) je ein Pixel exakt in den vier äußeren Ecken, (2) Zeile 7 = unterste Zeile des oberen Panels, (3) Zeile 8 = oberste Zeile des unteren Panels, jeweils 32 Pixel durchgehend, (4) Spalte 15 über beide Panels ohne Lücke oder Versatz, (5) Diagonale (2y, y) von links oben nach rechts unten.
+
 ## Koray (Dev 3): Hardwaretests am ESP32 (2026-11-17, Nachmittag)
 
 ESP32 an `/dev/cu.usbserial-0001`, Sketches mit `CPUFreq=160` hochgeladen, seriell mit 9600 Baud mitgeschnitten (Mac-Zeitstempel).

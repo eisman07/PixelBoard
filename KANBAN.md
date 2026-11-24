@@ -33,7 +33,7 @@ Zusätzliche Regeln:
 
 ## Aktueller Stand
 
-Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED-Mapping mit bestandenem Host-Test, FastLED-Adapter, zentrale `setPixel`-Schnittstelle, 3×5-Schrift und nicht-blockierende Laufschrift sind vorhanden. Am 10.11.2026 wurden auf beiden 8×32-Panels LED 0 oben links und LED 1 darunter bestätigt; beide Panels sind gleich ausgerichtet. Die korrigierte Laufschrift läuft aufrecht über den Übergang der 32×16-Matrix. Offen bleibt der systematische XY-Eckpixeltest (LED-02). Netzwerk, Zeit, Wetter und CLOUD-01 sind erledigt (Clemens). Seit 17.11.2026 liegen Korays Sensor-, Joystick-, Sheets- und Snake-Programme vor; DHT22 (GPIO 13) und Joystick sind auf dem ESP32 bestätigt, das Snake-Modell (GAME-01–03) per Host-Test abgeschlossen. Die DHT22-Werte gehen alle 10 min ins Google Sheet (CLOUD-02). Offen: Snake auf der Matrix (GAME-04/05).
+Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED-Mapping mit bestandenem Host-Test, FastLED-Adapter, zentrale `setPixel`-Schnittstelle, 3×5-Schrift und nicht-blockierende Laufschrift sind vorhanden. Am 10.11.2026 wurden auf beiden 8×32-Panels LED 0 oben links und LED 1 darunter bestätigt; beide Panels sind gleich ausgerichtet. Die korrigierte Laufschrift läuft aufrecht über den Übergang der 32×16-Matrix. Seit 24.11.2026 ist auch der systematische XY-Eckpixeltest (LED-02) bestanden. Netzwerk, Zeit, Wetter und CLOUD-01 sind erledigt (Clemens). Seit 17.11.2026 liegen Korays Sensor-, Joystick-, Sheets- und Snake-Programme vor; DHT22 (GPIO 13) und Joystick sind auf dem ESP32 bestätigt, das Snake-Modell (GAME-01–03) per Host-Test abgeschlossen. Die DHT22-Werte gehen alle 10 min ins Google Sheet (CLOUD-02). Offen: Snake auf der Matrix (GAME-04/05).
 
 ### Phasen
 
@@ -49,7 +49,7 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED
 | ID | Aufgabe | Entwickler | Deadline | Abhängigkeiten | Status |
 |---|---|---|---|---|---|
 | LED-01 | Physische LED-Matrix verifizieren | Noah | 02.10.2026 | – | DONE (2026-11-10) |
-| LED-02 | XY-Mapping auf Hardware verifizieren | Noah | 02.10.2026 | LED-01 | TODO |
+| LED-02 | XY-Mapping auf Hardware verifizieren | Noah | 02.10.2026 | LED-01 | DONE (2026-11-24) |
 | LED-03 | FastLED integrieren | Noah | 06.10.2026 | LED-02 | DONE (2026-11-10) |
 | LED-04 | setPixel implementieren | Noah | 06.10.2026 | LED-03 | DONE (2026-11-10) |
 | LED-05 | Kleine Schrift darstellen | Noah | 09.10.2026 | LED-04 | DONE (2026-11-10) |
@@ -114,7 +114,7 @@ Beide 8×32-WS2812-Panels (oben GPIO 25, unten GPIO 26) an echter Hardware teste
 **Verantwortlich:** Noah  
 **Deadline:** 02.10.2026  
 **Abhängigkeiten:** LED-01  
-**Status:** TODO
+**Status:** DONE – `Software/LedEckenTest/` auf der Matrix (2026-11-24): vier Eckpixel, Zeile 7/8 am Panelübergang, Spalte 15 über beide Panels und Diagonale laut Nutzer richtig; Host-Test `test_ledmatrix` unverändert bestanden (`docs/TESTS.md`).
 
 #### Beschreibung
 
@@ -786,3 +786,4 @@ Architekturbild, Aufgabenverteilung und Testergebnisse für die Abgabe zusammens
 | GAME-01: Snake-Datenmodell (32×16, Ringpuffer, Bewegung, Umkehrsperre), Host-Tests bestanden (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |
 | GAME-02: Futter auf freien Feldern, Fressen, Wachstum (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |
 | GAME-03: Wand-/Selbstkollision, Game Over (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |
+| LED-02: XY-Mapping auf der Matrix bestätigt – Ecken, Panelübergang Zeile 7/8, Spalte, Diagonale (24.11.2026) | `Software/LedEckenTest/`, `docs/TESTS.md` |

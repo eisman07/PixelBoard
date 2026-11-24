@@ -4,6 +4,7 @@ Stand: 2026-11-24 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
 
+- **2026-11-24, LED-02 DONE (Noah, Branch `noah-dev1-led02-eckpixel`, von `main`):** `Software/LedEckenTest/` zeigt Ecken, Zeile 7/8, Spalte 15 und Diagonale; auf der Matrix laut Nutzer alles richtig, Host-Test `test_ledmatrix` unverändert grün. LED-07 liegt separat auf `noah-dev1-displaytask` (beide noch nicht gepusht).
 - **2026-11-24, Ticketverteilung angeglichen (`KANBAN.md` → Fairness):** Clemens 13 (neu NET-03, NET-04, WEATHER-06, INT-04), Noah 10 (neu TIME-03, WEATHER-05, NET-05), Koray 11 (neu INT-05); gemeinsam INT-06 und DOC-01. Die neuen Tickets kamen mit PR #14 nach main, die Umverteilung auf Branch `clemens-ticketverteilung`. Deadlines noch im Team festlegen; Team-Board „SPL_4b_Erbas“ nachziehen.
 
 - **2026-11-17 abends, CLOUD-02 DONE (Branch `koray-dev3-hardwaretests`, Folge-PR):** `Software/SensorSheets/` sendet DHT22-Werte alle 10 min ins Blatt `dht22` (2 Sendungen „OK“, Abstand 10 min, WLAN-Ausfälle überstanden). WLAN-Lehre: ESP32 nur 2,4 GHz (Pixel: „Kompatibilität erweitern“), Reason 15 = falsches Passwort (`docs/HARDWARE.md`). `secrets.h` nur lokal. GAME-04/05 bleiben offen (Panels auf Wunsch übersprungen).
