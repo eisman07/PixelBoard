@@ -27,6 +27,7 @@ Dieses Projekt enthält eine Arduino-nahe C++-Klasse für einen ESP32-Joystick m
 - DHT22-Pinsuche und Standalone-Test (SENSOR-01/02): `Software/DHT22_Test/` mit `DhtMesswert.h` (Host-Test: `Software/tests/test_dhtmesswert.cpp`)
 - DHT22 → Google Sheets (CLOUD-02): `Software/SensorSheets/` (FreeRTOS: WlanTask, SensorTask, SheetsTask; Schnittstelle `sensorLesen()`)
 - Snake-Modell und Steuerung (GAME-01–04): `Software/Snake/SnakeSpiel.h`, `SnakeSteuerung.h` (Host-Test: `Software/tests/test_snake.cpp`); SnakeTask (GAME-05): `Software/SnakeTask/`
+- Moduswechsel per Joystick (INT-05, Vorschlag für INT-01): `Software/Modus/ModusWechsel.h` (Host-Test: `Software/tests/test_moduswechsel.cpp`), FreeRTOS-Test `Software/ModusTest/`
 - CAD-Vorbereitung, Hook-Einrichtung und PR-Prüfung: `docs/CAD_WORKFLOW.md` (Skript: `scripts/prepare_cad.py`, Tests: `scripts/tests/`)
 - Geprüfte Kollegenstände und offene CAD-Integrationsentscheidungen (Momentaufnahme): `docs/INTEGRATION_REVIEW.md`
 - Branching-Strategie (Vorschlag, Schritte Standalone → FreeRTOS → Gesamtprogramm): `docs/BRANCHING.md`

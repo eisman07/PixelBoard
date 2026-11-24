@@ -71,6 +71,11 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 - **Bestätigt laut Nutzer (2026-11-10):** Diagnose markiert bei beiden Panels LED 0 oben links und LED 1 darunter. Nach Entfernen der zuvor angenommenen 180°-Drehung läuft „PIXELBOARD“ aufrecht und durchgehend über beide Panels; die logische Anordnung ist 32×16.
 - **Noch nicht geprüft:** Systematischer Test der vier Matrixecken. Die genaue Versorgung und die Farbreihenfolge bleiben UNKNOWN.
 
+### ESP32 im Klemmen-Adapter (2026-11-24, Koray)
+
+- Das ESP32-Board muss so im Adapter stecken, dass der Aufdruck **3V3** auf dem ESP32 neben der Adapter-Klemme **3V3** liegt (und CLK neben CLK). Um 180° gedreht hängt jede Klemme an einem anderen Pin: Am 2026-11-24 landete der Joystick dadurch u. a. auf GPIO 2, der Upload scheiterte mit „Wrong boot mode detected (0xb)“, die Achsen zeigten Unsinn.
+- Erkennungsmerkmal: Startmeldung bei 115200 Baud `boot:0x13` = normal; `0xb`/`0x1b` = GPIO 2 beim Start high.
+
 ### WLAN für den ESP32 (2026-11-17, Koray)
 
 - Der ESP32 empfängt nur **2,4 GHz**. Handy-Hotspots senden oft nur auf 5 GHz und sind dann im Scan unsichtbar (Status 1 „SSID nicht gefunden“). Google Pixel: Hotspot-Einstellung „Kompatibilität erweitern“ einschalten; iPhone: „Kompatibilität maximieren“. Nach dem Umschalten den Hotspot aus- und wieder einschalten; am 2026-11-24 blieb er sonst auf 5 GHz. Trenngrund im WlanTask (NET-03): 201 = Netz nicht gefunden. Der WLAN-Name unterscheidet Groß-/Kleinschreibung.
