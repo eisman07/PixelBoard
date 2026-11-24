@@ -1,6 +1,6 @@
 # PixelBoard Kanban
 
-Stand: 17.11.2026 (Koray: SENSOR-01/02, JOY-01/02, GAME-01–03, CLOUD-02 erledigt; GAME-04/05 programmiert, Test auf der Matrix offen. Clemens: alle Einzeltickets erledigt – NET-01/02, TIME-01/02, WEATHER-01–04, CLOUD-01). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
+Stand: 24.11.2026 (Koray: SENSOR-01/02, JOY-01/02, GAME-01–03, CLOUD-02 erledigt; INT-05 Logik und Hardwaretest fertig, wartet auf INT-01/INT-04; GAME-04/05 Test auf der Matrix offen). Grundlage: `AGENTS.md` und `docs/`. Offene Hardwarefragen stehen in `docs/HARDWARE.md`.
 
 ## Team
 
@@ -77,14 +77,14 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED
 | INT-01 | Betriebszustände definieren | Alle | 09.10.2026 | – | TODO |
 | INT-02 | Tasks zusammenführen | Alle | 13.10.2026 | INT-01, LED-07, TIME-02, WEATHER-04, CLOUD-02, GAME-05 | TODO |
 | INT-03 | Gesamtsystemtest | Alle | 13.10.2026 | INT-02 | TODO |
-| NET-03 | Gemeinsamer WlanTask für das Gesamtprogramm | Clemens | TODO (im Team festlegen) | NET-02 | TODO |
+| NET-03 | Gemeinsamer WlanTask für das Gesamtprogramm | Clemens | TODO (im Team festlegen) | NET-02 | IN PROGRESS (auf ESP32-S3 bestanden, Test auf Projekt-ESP32 ausstehend) |
 | NET-04 | Gemeinsame Header und zentrale `secrets.h` | Clemens | TODO (im Team festlegen) | NET-03 | TODO |
 | TIME-03 | Uhrzeit auf der LED-Matrix (Modus CLOCK) | Noah | TODO (im Team festlegen) | TIME-02, LED-07 | TODO |
 | WEATHER-05 | Temperatur auf der LED-Matrix (Modus WEATHER) | Noah | TODO (im Team festlegen) | WEATHER-04, LED-07 | TODO |
 | WEATHER-06 | Abruf alle 15 min, veraltete Daten kennzeichnen | Clemens | TODO (im Team festlegen) | WEATHER-04 | TODO |
 | NET-05 | WLAN-Status auf der Anzeige | Noah | TODO (im Team festlegen) | NET-03, LED-07 | TODO |
 | INT-04 | Gerüst für das Gesamtprogramm | Clemens | TODO (im Team festlegen) | INT-01, NET-03 | TODO |
-| INT-05 | Modus-Wechsel per Joystick | Koray | TODO (im Team festlegen) | INT-01, JOY-02, INT-04 | TODO |
+| INT-05 | Modus-Wechsel per Joystick | Koray | TODO (im Team festlegen) | INT-01, JOY-02, INT-04 | IN PROGRESS (Logik + Hardwaretest fertig, wartet auf INT-01/INT-04) |
 | INT-06 | Dauertest Gesamtprogramm (≥ 1 h) | Alle | TODO (im Team festlegen) | INT-02 | TODO |
 | DOC-01 | Endbericht / Präsentation vorbereiten | Alle | TODO (im Team festlegen) | INT-03 | TODO |
 
@@ -415,7 +415,7 @@ Den Wetterabruf in einen periodischen FreeRTOS-Task integrieren.
 **Verantwortlich:** Clemens  
 **Deadline:** TODO (im Team festlegen)  
 **Abhängigkeiten:** NET-02  
-**Status:** TODO
+**Status:** IN PROGRESS – `Software/WlanTask/`, WLAN aus/an auf ESP32-S3 bestanden (2026-11-24, `docs/TESTS.md`); Test auf dem Projekt-ESP32 ausstehend
 
 #### Beschreibung
 
@@ -708,7 +708,7 @@ Einen gemeinsamen Sketch anlegen, in den alle Bereiche ihre Tasks einhängen (Gr
 **Verantwortlich:** Koray  
 **Deadline:** TODO (im Team festlegen)  
 **Abhängigkeiten:** INT-01, JOY-02, INT-04  
-**Status:** TODO
+**Status:** IN PROGRESS – Zustandsautomat `Software/Modus/ModusWechsel.h` (35 Host-Tests) und FreeRTOS-Test `Software/ModusTest/` auf dem ESP32 bestanden: alle 4 Modi per Joystick erreichbar, kurz/lang unterscheidbar, nicht aktive Anzeige-Tasks pausiert (`docs/TESTS.md`, 2026-11-24). Offen: Bedienung als INT-01 im Team bestätigen (Vorschlag in `docs/ARCHITECTURE.md`), danach ins Gerüst aus INT-04 einhängen.
 
 #### Beschreibung
 

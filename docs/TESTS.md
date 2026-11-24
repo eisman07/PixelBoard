@@ -6,6 +6,22 @@
 - **Ausgeführt und bestanden:** Build `Software/LedEckenTest/` mit `arduino-cli` (ESP32-Core 3.3.7, `CPUFreq=160`, `--warnings all`): 361899 Bytes = 27 % Flash, keine Warnung im eigenen Code; `cmp` der Kopien `LedDisplay.h/.cpp`, `LedMatrix.h` gegen `Software/LedMatrix/`: identisch.
 - **Ausgeführt und bestanden (Hardware):** Upload an `/dev/cu.usbserial-0001`, beide Panels (oben GPIO 25, unten GPIO 26). Seriell erscheinen die 5 Phasen im 4-s-Takt. Laut Nutzer alle richtig: (1) je ein Pixel exakt in den vier äußeren Ecken, (2) Zeile 7 = unterste Zeile des oberen Panels, (3) Zeile 8 = oberste Zeile des unteren Panels, jeweils 32 Pixel durchgehend, (4) Spalte 15 über beide Panels ohne Lücke oder Versatz, (5) Diagonale (2y, y) von links oben nach rechts unten.
 
+## INT-05 Moduswechsel per Joystick (2026-11-24, Koray)
+
+- **Ausgeführt und bestanden:** `test_moduswechsel` – „Alle 35 Tests bestanden“ (Blättern RIGHT/LEFT im Kreis, alle 4 Modi aus jedem Start in beide Richtungen erreichbar, UP/DOWN/kurz/lang außerhalb des Spiels ohne Wirkung, SNAKE-Startbild: Weiterblättern möglich, kurz = Start, im Spiel alle Richtungen an Snake und kein Moduswechsel, kurz = Pause, lang = Beenden, Game Over gibt den Joystick zurück). Alle anderen Host-Tests und `scripts/tests` auf dem Branch weiter grün.
+- **Ausgeführt und bestanden:** `Software/ModusTest/` kompiliert ohne Warnungen im eigenen Code (`CPUFreq=160`, 294891 Bytes = 22 % Flash); `cmp` der 5 Header-Kopien gegen die Originale: identisch.
+- **Ausgeführt und bestanden (ESP32, Joystick an GPIO 34/35/14):** Start in CLOCK. RIGHT ×4: CLOCK → WEATHER → SENSOR → SNAKE → CLOCK; LEFT: CLOCK → SNAKE. Nur die Anzeige des aktiven Modus gab Lebenszeichen aus; die CLOCK-Anzeige zählte nach der Rückkehr bei #8 weiter (vorher #7) → pausiert, nicht neu gestartet. Im SNAKE-Startbild kurz → „Spiel gestartet“; im Spiel UP/LEFT/DOWN als Snake-Richtung übernommen, LEFT wechselte **nicht** den Modus; kurz → Pause, kurz → weiter (2×); eine Richtung während der Pause wurde ignoriert; lang → „Spiel beendet“, danach RIGHT → CLOCK. Kurz und lang wurden jedes Mal richtig unterschieden.
+- **Nicht ausgeführt:** Game Over durch Wand-/Selbstkollision auf der Hardware (nur Host-Test), Einbau ins Gesamtprogramm (INT-04 fehlt), Anzeige auf der LED-Matrix.
+- **Befund Aufbau (vor dem Test):** ESP32 steckte um 180° gedreht im Klemmen-Adapter → jede Klemme an einem anderen Pin, Upload scheiterte mit „Wrong boot mode detected (0xb)“ (GPIO 2 durch den Joystick auf high). Nach dem Drehen normal. Außerdem kurze USB-Abbrüche („Device not configured“); verwendetes Board diesmal MAC `b8:d6:1a:b8:51:08` (nicht das vom 2026-11-17).
+
+## NET-03 Gemeinsamer WlanTask (2026-11-24)
+
+- **Ausgeführt und bestanden:** `Software/WlanTask/` kompiliert ohne Warnungen für das Projekt-Board (`esp32:esp32:esp32:CPUFreq=160`, 899592 Bytes = 68 % Flash) und für ESP32-S3 (`esp32:esp32:esp32s3`, 65 %). `cmp` der Kopie `WlanReconnect.h` gegen `Software/WLAN_Reconnect/`: identisch. Host-Test `test_wlanreconnect`: „Alle 17 Tests bestanden“.
+- **Ausgeführt und bestanden (Projekt-ESP32, ohne erreichbares WLAN):** WlanTask versucht es mit 2/4/8/16/30 s Wartezeit; WetterTest überspringt, ZeitTest wartet, SheetsTest bricht nach 5 s ab; Anzeige lückenlos (#1–#215).
+- **Ausgeführt, Befund:** Lange keine Verbindung, Trenngrund 201 (Netz nicht gefunden). WLAN-Scan auf dem Board zeigte den Hotspot nicht; Ursache: Hotspot sendete nur auf 5 GHz. Danach Trenngrund-Ausgabe dauerhaft in `WlanTask.h` eingebaut.
+- **Ausgeführt und bestanden (ESP32-S3-Testboard statt Projekt-ESP32, da dieses nicht mehr erkannt wurde):** Hotspot auf 2,4 GHz (Kanal 6) → Verbindung beim 1. Versuch. Alle drei Netzwerk-Tasks lösten ihren Server per DNS auf (nach 70 s: Wetter 6, Zeit 5, Sheets 4 erfolgreich, 0 Fehler). Hotspot ca. 30 s aus → Verlust bei ca. 101 s erkannt (Grund 200), Wetter 4× übersprungen, Zeit wartete, Sheets 2× verschoben, Versuche 2–5 mit 2/4/8 s Pause; wieder verbunden bei ca. 146 s, danach arbeiteten alle drei Tasks weiter. Anzeige #9–#230 lückenlos.
+- **Ausstehend:** Derselbe Test auf dem Projekt-ESP32 (`/dev/cu.usbserial-0001`) mit `CPUFreq=160`.
+
 ## Koray (Dev 3): Hardwaretests am ESP32 (2026-11-17, Nachmittag)
 
 ESP32 an `/dev/cu.usbserial-0001`, Sketches mit `CPUFreq=160` hochgeladen, seriell mit 9600 Baud mitgeschnitten (Mac-Zeitstempel).

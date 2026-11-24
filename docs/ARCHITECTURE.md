@@ -80,6 +80,22 @@ Für die spätere Integration (TIME-02, WEATHER-04) werden diese Teile in TimeTa
 - `WlanReconnect.h` und `WetterParser.h` liegen als Kopie im Sketch-Ordner (Arduino kompiliert nur den Sketch-Ordner). Gleichheit mit den Originalen per `cmp` prüfen.
 - Für INT-02: Intervall auf 15 min setzen, AnzeigeTask durch Noahs DisplayTask ersetzen, `wetterLesen()` als Schnittstelle verwenden.
 
+## Gemeinsamer WlanTask (NET-03)
+
+`Software/WlanTask/WlanTask.h` ersetzt im Gesamtprogramm die drei gleichen WlanTasks aus WeatherTask, TimeTask und SensorSheets. Nur dieser Task ruft `WiFi.begin()`/`disconnect()` auf (Logik weiter `WlanReconnect.h`, NET-02, Task-Takt 100 ms, Priorität 1, Stack 4096).
+
+| Funktion | Verhalten |
+|---|---|
+| `wlanTaskStarten(ssid, passwort)` | einmal in `setup()`, vor allen Netzwerk-Tasks |
+| `wlanVerbunden()` | kehrt sofort zurück (Bit in einer FreeRTOS-Event-Group) |
+| `wlanWarten(timeoutMs)` | blockiert nur den Aufrufer, bis WLAN da ist oder der Timeout abläuft (`portMAX_DELAY` = unbegrenzt) |
+| `wlanStatusLesen(WlanStatus&)` | Kopie mit Zustand, Versuchen, Verbindungen und Zeitpunkt des letzten Wechsels (Mutex nur kurz gehalten), z. B. für NET-05 |
+
+- Trennungen werden mit dem Grund ausgegeben (`[WLAN] getrennt, Grund N`; 201 = Netz nicht gefunden, z. B. nur 5 GHz; 15 = falsches Passwort).
+- Netzwerk-Tasks prüfen vor jedem Abruf `wlanVerbunden()` oder warten mit `wlanWarten()`, statt selbst `WiFi.status()` abzufragen.
+- `Software/WlanTask/WlanTask.ino` ist der Test mit drei Stellvertreter-Tasks (Wetter, Zeit, Sheets) und einem AnzeigeTask.
+- Für INT-04/INT-02: in WeatherTask, TimeTask und SheetsTask den eigenen `wlanTask` entfernen und auf diese Schnittstelle umstellen; die Header-Ablage regelt NET-04.
+
 ## TimeTask (TIME-02)
 
 `Software/TimeTask/TimeTask.ino`, aufgebaut wie der WeatherTask (WlanTask, TimeTask, AnzeigeTask; gleiche Prioritäten).
@@ -128,3 +144,45 @@ Details und Einrichtung: `docs/SHEETS.md`. ESP32 → HTTPS-POST (JSON `{"typ":�
 - Modi: START („SNAKE“/„GO!“) → LAEUFT ↔ PAUSE (Taster kurz) → ENDE („OVER“ bzw. „WIN!“ und Punkte); Taster lang = Neustart. Farben: Kopf weiß, Körper grün, Futter rot (bei unbekannter Farbreihenfolge trotzdem unterscheidbar).
 - Nur der SnakeTask greift auf die Anzeige zu, daher kein Mutex. Für INT-02 die direkten `LedDisplay`-Aufrufe durch die Schnittstelle des DisplayTasks (LED-07) ersetzen und den Task je nach Betriebszustand (INT-01) pausieren.
 - Header-Kopien im Sketch-Ordner wie bei WeatherTask (Gleichheit per `cmp`, `docs/TESTS.md`).
+
+## Betriebszustände und Moduswechsel (INT-05, Vorschlag für INT-01)
+
+> **Status:** Vorschlag von Koray (2026-11-24), im Team als INT-01 zu bestätigen. Umgesetzt und auf dem ESP32 getestet als Standalone mit FreeRTOS (`Software/ModusTest/`), noch nicht im Gesamtprogramm (INT-04).
+
+**Modi:** `CLOCK` → `WEATHER` → `SENSOR` → `SNAKE` → wieder `CLOCK` (im Kreis). Start in `CLOCK`.
+
+| Eingabe | außerhalb des Spiels | im laufenden Snake-Spiel |
+|---|---|---|
+| Hebel RIGHT / LEFT | nächster / vorheriger Modus | Snake-Richtung |
+| Hebel UP / DOWN | keine Wirkung | Snake-Richtung |
+| kurz | nur im SNAKE-Startbild: Spiel starten | Pause / weiter |
+| lang | keine Wirkung | Spiel beenden → SNAKE-Startbild |
+
+Das Spiel fängt den Hebel nie ungefragt ein: Wer mit RIGHT blättert, landet im SNAKE-Startbild und blättert mit dem nächsten RIGHT weiter. Nach Game Over (Meldung des Spiels) gilt wieder die linke Spalte. Für das Gesamtprogramm bedeutet das: Im bisherigen GAME-05-Sketch war lang = Neustart; im Gesamtprogramm entscheidet der Moduswechsel (lang = beenden, kurz im Startbild = neues Spiel).
+
+**Welche Tasks laufen (Vorschlag):**
+
+| Task | CLOCK | WEATHER | SENSOR | SNAKE |
+|---|---|---|---|---|
+| WlanTask, TimeTask, WeatherTask (Abruf), SensorTask + SheetsTask (Logging), DisplayTask, Eingabe/Modus | läuft | läuft | läuft | läuft |
+| Uhr-Anzeige (TIME-03) | läuft | pausiert | pausiert | pausiert |
+| Wetter-Anzeige (WEATHER-05) | pausiert | läuft | pausiert | pausiert |
+| Sensor-Anzeige | pausiert | pausiert | läuft | pausiert |
+| SnakeTask (Spieltakt) | – | – | – | nur bei laufendem Spiel |
+
+Datenquellen laufen immer weiter (Uhrzeit, Wetter, Sheets-Logging alle 10 min), nur die Anzeigen wechseln.
+
+**Umsetzung:**
+- `Software/Modus/ModusWechsel.h` (ohne Arduino, Host-Test `Software/tests/test_moduswechsel.cpp`): `Modus::Wechsel` mit `richtung(r)`, `kurz()`, `lang()`, `spielEnde()`; jede Methode liefert ein `Ergebnis` (Modus gewechselt? vorher/nachher, `SnakeBefehl` STARTEN/RICHTUNG/PAUSE/BEENDEN).
+- `Software/ModusTest/ModusTest.ino`:
+
+| Task | Priorität | Stack | Aufgabe |
+|---|---|---|---|
+| `EingabeTask` | 3 | 4096 | Joystick alle 10 ms, Richtungswechsel und kurz/lang in `eingabeQueue` |
+| `ModusTask` | 2 | 4096 | wartet blockierend auf `eingabeQueue`, führt `Modus::Wechsel` aus, setzt genau ein Modus-Bit in einer Event-Group, Snake-Befehle in `snakeQueue` |
+| `ClockTask`, `WeatherTask`, `SensorTask` | 1 | 4096 | Platzhalter-Anzeigen: `xEventGroupWaitBits` auf ihr Modus-Bit → pausiert (0 % CPU), solange ein anderer Modus aktiv ist |
+| `SnakeTask` | 1 | 4096 | echtes Spielmodell, Takt 500 ms nur bei laufendem Spiel, meldet Game Over an den ModusTask |
+
+- Pausieren über Event-Group-Bits statt `vTaskSuspend`: Ein Task hält dann immer an einer sicheren Stelle an und nie mitten in `Serial.printf` oder mit einem gehaltenen Mutex.
+- Für INT-04/INT-02: Platzhalter durch TIME-03, WEATHER-05 und die Sensor-Anzeige ersetzen; diese warten genauso auf ihr Modus-Bit. Der SnakeTask aus GAME-05 bekommt seine Befehle aus `snakeQueue` statt direkt vom Joystick.
+
