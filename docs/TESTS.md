@@ -1,5 +1,13 @@
 # Tests
 
+## NET-03 Gemeinsamer WlanTask (2026-11-24)
+
+- **Ausgeführt und bestanden:** `Software/WlanTask/` kompiliert ohne Warnungen für das Projekt-Board (`esp32:esp32:esp32:CPUFreq=160`, 899592 Bytes = 68 % Flash) und für ESP32-S3 (`esp32:esp32:esp32s3`, 65 %). `cmp` der Kopie `WlanReconnect.h` gegen `Software/WLAN_Reconnect/`: identisch. Host-Test `test_wlanreconnect`: „Alle 17 Tests bestanden“.
+- **Ausgeführt und bestanden (Projekt-ESP32, ohne erreichbares WLAN):** WlanTask versucht es mit 2/4/8/16/30 s Wartezeit; WetterTest überspringt, ZeitTest wartet, SheetsTest bricht nach 5 s ab; Anzeige lückenlos (#1–#215).
+- **Ausgeführt, Befund:** Lange keine Verbindung, Trenngrund 201 (Netz nicht gefunden). WLAN-Scan auf dem Board zeigte den Hotspot nicht; Ursache: Hotspot sendete nur auf 5 GHz. Danach Trenngrund-Ausgabe dauerhaft in `WlanTask.h` eingebaut.
+- **Ausgeführt und bestanden (ESP32-S3-Testboard statt Projekt-ESP32, da dieses nicht mehr erkannt wurde):** Hotspot auf 2,4 GHz (Kanal 6) → Verbindung beim 1. Versuch. Alle drei Netzwerk-Tasks lösten ihren Server per DNS auf (nach 70 s: Wetter 6, Zeit 5, Sheets 4 erfolgreich, 0 Fehler). Hotspot ca. 30 s aus → Verlust bei ca. 101 s erkannt (Grund 200), Wetter 4× übersprungen, Zeit wartete, Sheets 2× verschoben, Versuche 2–5 mit 2/4/8 s Pause; wieder verbunden bei ca. 146 s, danach arbeiteten alle drei Tasks weiter. Anzeige #9–#230 lückenlos.
+- **Ausstehend:** Derselbe Test auf dem Projekt-ESP32 (`/dev/cu.usbserial-0001`) mit `CPUFreq=160`.
+
 ## Koray (Dev 3): Hardwaretests am ESP32 (2026-11-17, Nachmittag)
 
 ESP32 an `/dev/cu.usbserial-0001`, Sketches mit `CPUFreq=160` hochgeladen, seriell mit 9600 Baud mitgeschnitten (Mac-Zeitstempel).
