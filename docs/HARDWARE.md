@@ -73,7 +73,7 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 
 ### WLAN für den ESP32 (2026-11-17, Koray)
 
-- Der ESP32 empfängt nur **2,4 GHz**. Handy-Hotspots senden oft nur auf 5 GHz und sind dann im Scan unsichtbar (Status 1 „SSID nicht gefunden“). Google Pixel: Hotspot-Einstellung „Kompatibilität erweitern“ einschalten; iPhone: „Kompatibilität maximieren“.
+- Der ESP32 empfängt nur **2,4 GHz**. Handy-Hotspots senden oft nur auf 5 GHz und sind dann im Scan unsichtbar (Status 1 „SSID nicht gefunden“). Google Pixel: Hotspot-Einstellung „Kompatibilität erweitern“ einschalten; iPhone: „Kompatibilität maximieren“. Nach dem Umschalten den Hotspot aus- und wieder einschalten; am 2026-11-24 blieb er sonst auf 5 GHz. Trenngrund im WlanTask (NET-03): 201 = Netz nicht gefunden. Der WLAN-Name unterscheidet Groß-/Kleinschreibung.
 - `Reason: 15 - 4WAY_HANDSHAKE_TIMEOUT` in der Debug-Ausgabe (`DebugLevel=debug`) bedeutet bei WPA2 ein falsches Passwort.
 
 ## Unbekannt

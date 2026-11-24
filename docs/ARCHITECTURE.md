@@ -80,6 +80,22 @@ Für die spätere Integration (TIME-02, WEATHER-04) werden diese Teile in TimeTa
 - `WlanReconnect.h` und `WetterParser.h` liegen als Kopie im Sketch-Ordner (Arduino kompiliert nur den Sketch-Ordner). Gleichheit mit den Originalen per `cmp` prüfen.
 - Für INT-02: Intervall auf 15 min setzen, AnzeigeTask durch Noahs DisplayTask ersetzen, `wetterLesen()` als Schnittstelle verwenden.
 
+## Gemeinsamer WlanTask (NET-03)
+
+`Software/WlanTask/WlanTask.h` ersetzt im Gesamtprogramm die drei gleichen WlanTasks aus WeatherTask, TimeTask und SensorSheets. Nur dieser Task ruft `WiFi.begin()`/`disconnect()` auf (Logik weiter `WlanReconnect.h`, NET-02, Task-Takt 100 ms, Priorität 1, Stack 4096).
+
+| Funktion | Verhalten |
+|---|---|
+| `wlanTaskStarten(ssid, passwort)` | einmal in `setup()`, vor allen Netzwerk-Tasks |
+| `wlanVerbunden()` | kehrt sofort zurück (Bit in einer FreeRTOS-Event-Group) |
+| `wlanWarten(timeoutMs)` | blockiert nur den Aufrufer, bis WLAN da ist oder der Timeout abläuft (`portMAX_DELAY` = unbegrenzt) |
+| `wlanStatusLesen(WlanStatus&)` | Kopie mit Zustand, Versuchen, Verbindungen und Zeitpunkt des letzten Wechsels (Mutex nur kurz gehalten), z. B. für NET-05 |
+
+- Trennungen werden mit dem Grund ausgegeben (`[WLAN] getrennt, Grund N`; 201 = Netz nicht gefunden, z. B. nur 5 GHz; 15 = falsches Passwort).
+- Netzwerk-Tasks prüfen vor jedem Abruf `wlanVerbunden()` oder warten mit `wlanWarten()`, statt selbst `WiFi.status()` abzufragen.
+- `Software/WlanTask/WlanTask.ino` ist der Test mit drei Stellvertreter-Tasks (Wetter, Zeit, Sheets) und einem AnzeigeTask.
+- Für INT-04/INT-02: in WeatherTask, TimeTask und SheetsTask den eigenen `wlanTask` entfernen und auf diese Schnittstelle umstellen; die Header-Ablage regelt NET-04.
+
 ## TimeTask (TIME-02)
 
 `Software/TimeTask/TimeTask.ino`, aufgebaut wie der WeatherTask (WlanTask, TimeTask, AnzeigeTask; gleiche Prioritäten).

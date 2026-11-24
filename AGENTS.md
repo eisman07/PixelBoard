@@ -16,6 +16,7 @@ Dieses Projekt enthält eine Arduino-nahe C++-Klasse für einen ESP32-Joystick m
 - FreeRTOS-Grundprogramm: `Software/FreeRTOS_ABC/FreeRTOS_ABC.ino`
 - WLAN-Standalone-Test (NET-01): `Software/WLAN_Test/WLAN_Test.ino` (Zugangsdaten in lokaler, ignorierter `secrets.h`; Vorlage `secrets.example.h`)
 - WLAN-Reconnect (NET-02): `Software/WLAN_Reconnect/` mit Logik `WlanReconnect.h` (Host-Test: `Software/tests/test_wlanreconnect.cpp`)
+- Gemeinsamer WlanTask (NET-03): `Software/WlanTask/` mit `WlanTask.h` (Schnittstelle `wlanVerbunden()`, `wlanWarten()`, `wlanStatusLesen()`) und Test-Sketch `WlanTask.ino`
 - WeatherTask (WEATHER-04): `Software/WeatherTask/WeatherTask.ino` (FreeRTOS: WlanTask, WeatherTask, AnzeigeTask; Header-Kopien von `WlanReconnect.h`/`WetterParser.h`)
 - TimeTask (TIME-02): `Software/TimeTask/TimeTask.ino` (FreeRTOS: WlanTask, TimeTask, AnzeigeTask; Schnittstelle `uhrzeitLesen()`)
 - Google-Sheets-Anbindung (CLOUD-01): `Software/Sheets_Test/` (Sende-Funktion `SheetsClient.h`, Empfänger `apps_script.gs`); Einrichtung: `docs/SHEETS.md`
