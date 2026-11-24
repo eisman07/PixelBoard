@@ -4,6 +4,7 @@ Stand: 2026-11-24 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
 
+- **2026-11-24, TIME-03 DONE (Noah, Branch `noah-dev1-time03-uhr`, baut auf `noah-dev1-displaytask` auf):** `Software/UhrTask/` zeigt „HH:MM“ über den DisplayTask; Hardwaretest mit iPhone-Hotspot bestanden (NTP-Zeit = Mac-Uhr, Minutenwechsel um :00). Schul-WLAN (WPA2-Enterprise) geht nicht. Nicht gepusht.
 - **2026-11-24, LED-07 DisplayTask (Noah, Branch `noah-dev1-displaytask`):** `Software/LedMatrix/DisplayTask.h/.cpp` + `DisplayBild.h`; Module zeichnen nur über `DisplayTask::zeichne()` in ein gemeinsames Bild (Mutex), der DisplayTask wartet per Task-Notification und ist der einzige FastLED-Nutzer. Demo `Software/DisplayTaskDemo/` (Zähler oben, Laufschrift unten). Host-Test `test_displaybild` und alle 9 alten Host-Tests bestanden, beide Sketches bauen. **Hardwaretest bestanden → LED-07 DONE:** Zähler und Laufschrift ohne Flackern (Nutzer), `show()` ca. 10 ms, Stack konstant 2788 B frei. Grün mit `GRB` bestätigt (Rot/Blau offen). Offen: Dauerlauf (INT-06). Details `docs/ARCHITECTURE.md`, `docs/TESTS.md`.
 - **2026-11-24, Ticketverteilung angeglichen (`KANBAN.md` → Fairness):** Clemens 13 (neu NET-03, NET-04, WEATHER-06, INT-04), Noah 10 (neu TIME-03, WEATHER-05, NET-05), Koray 11 (neu INT-05); gemeinsam INT-06 und DOC-01. Die neuen Tickets kamen mit PR #14 nach main, die Umverteilung auf Branch `clemens-ticketverteilung`. Deadlines noch im Team festlegen; Team-Board „SPL_4b_Erbas“ nachziehen.
 

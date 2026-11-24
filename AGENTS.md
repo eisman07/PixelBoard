@@ -23,6 +23,7 @@ Dieses Projekt enthält eine Arduino-nahe C++-Klasse für einen ESP32-Joystick m
 - Wetter-Standalone-Test (WEATHER-02): `Software/Weather_Test/Weather_Test.ino`; robuster Parser (WEATHER-03): `Software/Weather_Test/WetterParser.h` (Host-Test: `Software/tests/test_wetterparser.cpp`); API-Festlegung (WEATHER-01): `docs/WEATHER_API.md`
 - Zentrales LED-XY-Mapping: `Software/LedMatrix/LedMatrix.h` (Host-Test: `Software/tests/test_ledmatrix.cpp`)
 - DisplayTask (LED-07): `Software/LedMatrix/DisplayTask.h/.cpp` mit Bild `DisplayBild.h` (Host-Test: `Software/tests/test_displaybild.cpp`); Standalone-Test mit FreeRTOS: `Software/DisplayTaskDemo/`
+- Uhrzeit auf der Matrix (TIME-03): Darstellung `Software/LedMatrix/UhrAnzeige.h` (Host-Test: `Software/tests/test_uhranzeige.cpp`), FreeRTOS-Programm `Software/UhrTask/` (eigene ignorierte `secrets.h`)
 - Joystick-Hardwaretest und Richtungen (JOY-01/02): `Software/Joystick/` mit `Joystick.h` (Klasse aus `class.cpp`) und `JoystickRichtung.h` (Host-Tests: `Software/tests/test_joystick.cpp`, `test_joystickrichtung.cpp`)
 - DHT22-Pinsuche und Standalone-Test (SENSOR-01/02): `Software/DHT22_Test/` mit `DhtMesswert.h` (Host-Test: `Software/tests/test_dhtmesswert.cpp`)
 - DHT22 → Google Sheets (CLOUD-02): `Software/SensorSheets/` (FreeRTOS: WlanTask, SensorTask, SheetsTask; Schnittstelle `sensorLesen()`)

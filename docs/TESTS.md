@@ -1,5 +1,13 @@
 # Tests
 
+## TIME-03 Uhrzeit auf der Matrix (2026-11-24)
+
+- **Ausgeführt und bestanden:** `test_uhranzeige` – „Alle Uhr-Anzeige-Tests bestanden“ (Layout x = 1..30 / y = 3..12, Rand frei; Ziffern 1, 2, 3, 4, 0, 5 an Stichpixeln; Doppelpunkt an/aus je Sekunde; führende Null; Grenzen 23:59:59, Schaltsekunde, 24/60/61 ungültig; „--:--“ ohne gültige Zeit; Neuzeichnen nur bei sichtbarer Änderung). `test_displaybild` und `test_ledmatrix` weiter grün.
+- **Ausgeführt und bestanden:** Build `Software/UhrTask/` (`CPUFreq=160`, `--warnings all`, mit Platzhalter-`secrets.h`, danach gelöscht): 1004715 Bytes = 76 % Flash, keine Warnung im eigenen Code; `cmp` aller Kopien gegen `Software/LedMatrix/` bzw. `Software/TimeTask/`: identisch.
+- **Ausgeführt, fehlgeschlagen → behoben (WLAN):** (1) Build-Fehler, weil in der lokalen `secrets.h` die Anführungszeichen fehlten. (2) Hotspot unsichtbar: Diagnose-Scan fand 11 Netze, aber nicht den Hotspot, Grund 201 (`NO_AP_FOUND`). Nach Einschalten des iPhone-Hotspots mit „Kompatibilität maximieren“ verbunden. Das Schul-WLAN (WPA2-Enterprise mit Benutzername) wird nicht unterstützt (`docs/HARDWARE.md`).
+- **Ausgeführt und bestanden (Hardware):** Nach dem Start „--:--“, WLAN im 1. Versuch, SNTP nach 2,9 s, erster NTP-Abgleich nach 7,1 s, danach „16:38“ (ESP32 16:38:49 = Mac-Uhr). Minutenwechsel um 16:40:00 und 16:41:00 sofort neu gezeichnet, dazwischen genau 60 Frames (blinkender Doppelpunkt). Laut Nutzer groß, mittig, gut lesbar, Doppelpunkt blinkt.
+- **Nicht ausgeführt:** Verhalten bei WLAN-Ausfall (Uhr läuft laut TIME-02 intern weiter) und Sommer-/Winterzeitwechsel auf der Matrix.
+
 ## LED-07 DisplayTask (2026-11-24)
 
 Host-Tests auf macOS (Apple clang, `-std=c++11 -Wall -Wextra -Wpedantic`), Builds mit `arduino-cli` (ESP32-Core 3.3.7, `esp32:esp32:esp32:CPUFreq=160`, `--warnings all`, FastLED 3.10.9).

@@ -76,6 +76,18 @@ DisplayTask::zeichne([](DisplayBild::Bild &bild) {
 
 `Software/DisplayTaskDemo/DisplayTaskDemo.ino` (Standalone mit FreeRTOS): ZaehlerTask (1 s, Laufzeit „MM:SS“ weiß oben), LauftextTask (80 ms, grüne Laufschrift unten), StatistikTask (5 s, seriell). Beide Zeichner arbeiten unabhängig im selben Bild. Header-Kopien im Sketch-Ordner (Gleichheit per `cmp`). Für INT-02: `SnakeTask`, die Uhr (TIME-03), das Wetter (WEATHER-05) und den WLAN-Status (NET-05) auf `DisplayTask::zeichne()` umstellen.
 
+## Uhrzeit auf der Matrix (TIME-03)
+
+- `Software/LedMatrix/UhrAnzeige.h` (ohne Arduino, host-getestet): `standAus(gueltig, stunde, minute, sekunde)` baut aus den Werten von `uhrzeitLesen()` einen `Stand` (Werte außerhalb 0–23/0–59/0–60 → ungültig; Doppelpunkt in geraden Sekunden an, ohne gültige Zeit immer an). `zeichne(bild, stand, farbe)` löscht das Bild und zeichnet „HH:MM“ mit der 3×5-Schrift doppelt groß (6×10 je Ziffer, 1 Spalte Abstand, Doppelpunkt 2 breit) bei x = 1..30, y = 3..12, also über den Panelübergang; ohne gültige Zeit „--:--“. `operator==` vergleicht nur, was sichtbar ist.
+- `Software/UhrTask/UhrTask.ino`: WlanTask, TimeTask, `UhrzeitDaten` und `uhrzeitLesen()` unverändert aus TIME-02; der Platzhalter-AnzeigeTask ist durch den UhrTask ersetzt.
+
+| Task | Priorität | Stack | Aufgabe |
+|---|---|---|---|
+| `UhrTask` | 1 | 4096 | alle 100 ms `uhrzeitLesen()`; nur bei geändertem `Stand` (Minute, Stunde, Doppelpunkt, Gültigkeit) `DisplayTask::zeichne()` → ca. 1 Frame/s |
+| `DisplayTask` | 3 | 4096 | wie LED-07 |
+
+- Für INT-02: Der UhrTask ist der Modus CLOCK; im Gesamtprogramm zeichnet er nur, solange dieser Modus aktiv ist (INT-01).
+
 ## Netzwerk-Standalone-Tests (Dev 2)
 
 Drei eigenständige Sketches, jeweils ohne eigenen FreeRTOS-Task (laut Tickets), mit lokaler, per `.gitignore` ausgeschlossener `secrets.h` (WLAN-SSID/Passwort; Vorlage `secrets.example.h`). Jeder Sketch-Ordner braucht eine eigene `secrets.h`, weil die Arduino-Toolchain nur den Sketch-Ordner kompiliert.

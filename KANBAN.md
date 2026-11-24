@@ -79,7 +79,7 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED
 | INT-03 | Gesamtsystemtest | Alle | 13.10.2026 | INT-02 | TODO |
 | NET-03 | Gemeinsamer WlanTask für das Gesamtprogramm | Clemens | TODO (im Team festlegen) | NET-02 | TODO |
 | NET-04 | Gemeinsame Header und zentrale `secrets.h` | Clemens | TODO (im Team festlegen) | NET-03 | TODO |
-| TIME-03 | Uhrzeit auf der LED-Matrix (Modus CLOCK) | Noah | TODO (im Team festlegen) | TIME-02, LED-07 | TODO |
+| TIME-03 | Uhrzeit auf der LED-Matrix (Modus CLOCK) | Noah | TODO (im Team festlegen) | TIME-02, LED-07 | DONE (2026-11-24) |
 | WEATHER-05 | Temperatur auf der LED-Matrix (Modus WEATHER) | Noah | TODO (im Team festlegen) | WEATHER-04, LED-07 | TODO |
 | WEATHER-06 | Abruf alle 15 min, veraltete Daten kennzeichnen | Clemens | TODO (im Team festlegen) | WEATHER-04 | TODO |
 | NET-05 | WLAN-Status auf der Anzeige | Noah | TODO (im Team festlegen) | NET-03, LED-07 | TODO |
@@ -216,7 +216,7 @@ Die Display-Ausgabe in die FreeRTOS-Architektur integrieren. Festlegen, wie ande
 **Verantwortlich:** Noah (Daten-Schnittstelle von Clemens)  
 **Deadline:** TODO (im Team festlegen)  
 **Abhängigkeiten:** TIME-02, LED-07  
-**Status:** TODO
+**Status:** DONE – `Software/LedMatrix/UhrAnzeige.h` (Host-Test `test_uhranzeige`) und `Software/UhrTask/` (WlanTask/TimeTask aus TIME-02, UhrTask zeichnet über `DisplayTask::zeichne()`). Auf der Matrix (2026-11-24): „HH:MM“ 6×10 mittig, Doppelpunkt blinkt, Zeit sekundengenau wie die Mac-Uhr, Minutenwechsel um :00 neu gezeichnet; laut Nutzer gut lesbar (`docs/TESTS.md`).
 
 #### Beschreibung
 
@@ -786,4 +786,5 @@ Architekturbild, Aufgabenverteilung und Testergebnisse für die Abgabe zusammens
 | GAME-01: Snake-Datenmodell (32×16, Ringpuffer, Bewegung, Umkehrsperre), Host-Tests bestanden (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |
 | GAME-02: Futter auf freien Feldern, Fressen, Wachstum (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |
 | GAME-03: Wand-/Selbstkollision, Game Over (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |
+| TIME-03: Uhrzeit „HH:MM“ auf der Matrix über den DisplayTask, Minutenwechsel und NTP auf Hardware geprüft (24.11.2026) | `Software/UhrTask/`, `Software/LedMatrix/UhrAnzeige.h`, `docs/TESTS.md` |
 | LED-07: DisplayTask (FreeRTOS), Module zeichnen über `DisplayTask::zeichne()` in ein Mutex-geschütztes Bild, kein Busy-Loop, auf der Matrix getestet (24.11.2026) | `Software/LedMatrix/DisplayTask.h/.cpp`, `Software/DisplayTaskDemo/`, `docs/TESTS.md` |
