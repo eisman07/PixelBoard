@@ -79,10 +79,10 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED
 | INT-03 | Gesamtsystemtest | Alle | 13.10.2026 | INT-02 | TODO |
 | NET-03 | Gemeinsamer WlanTask für das Gesamtprogramm | Clemens | TODO (im Team festlegen) | NET-02 | TODO |
 | NET-04 | Gemeinsame Header und zentrale `secrets.h` | Clemens | TODO (im Team festlegen) | NET-03 | TODO |
-| TIME-03 | Uhrzeit auf der LED-Matrix (Modus CLOCK) | Clemens | TODO (im Team festlegen) | TIME-02, LED-07 | TODO |
-| WEATHER-05 | Temperatur auf der LED-Matrix (Modus WEATHER) | Clemens | TODO (im Team festlegen) | WEATHER-04, LED-07 | TODO |
+| TIME-03 | Uhrzeit auf der LED-Matrix (Modus CLOCK) | Noah | TODO (im Team festlegen) | TIME-02, LED-07 | TODO |
+| WEATHER-05 | Temperatur auf der LED-Matrix (Modus WEATHER) | Noah | TODO (im Team festlegen) | WEATHER-04, LED-07 | TODO |
 | WEATHER-06 | Abruf alle 15 min, veraltete Daten kennzeichnen | Clemens | TODO (im Team festlegen) | WEATHER-04 | TODO |
-| NET-05 | WLAN-Status auf der Anzeige | Clemens | TODO (im Team festlegen) | NET-03, LED-07 | TODO |
+| NET-05 | WLAN-Status auf der Anzeige | Noah | TODO (im Team festlegen) | NET-03, LED-07 | TODO |
 | INT-04 | Gerüst für das Gesamtprogramm | Clemens | TODO (im Team festlegen) | INT-01, NET-03 | TODO |
 | INT-05 | Modus-Wechsel per Joystick | Koray | TODO (im Team festlegen) | INT-01, JOY-02, INT-04 | TODO |
 | INT-06 | Dauertest Gesamtprogramm (≥ 1 h) | Alle | TODO (im Team festlegen) | INT-02 | TODO |
@@ -210,6 +210,57 @@ Die Display-Ausgabe in die FreeRTOS-Architektur integrieren. Festlegen, wie ande
 - Display-Task läuft ohne Busy-Loop
 - andere Module müssen FastLED nicht direkt verwenden
 - Zugriff mehrerer Tasks auf die Anzeige ist bewusst synchronisiert
+
+### TIME-03 – Uhrzeit auf der LED-Matrix (Modus CLOCK)
+
+**Verantwortlich:** Noah (Daten-Schnittstelle von Clemens)  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** TIME-02, LED-07  
+**Status:** TODO
+
+#### Beschreibung
+
+Die Uhrzeit aus `uhrzeitLesen()` (TIME-02, Clemens) über den DisplayTask (LED-07) auf der Matrix darstellen. Kein direkter Zugriff auf FastLED oder das LED-Mapping.
+
+#### Definition of Done
+
+- Stunden und Minuten gut lesbar auf der Matrix
+- Anzeige aktualisiert sich beim Minutenwechsel
+- auf echter Hardware geprüft (`docs/TESTS.md`)
+
+### WEATHER-05 – Temperatur auf der LED-Matrix (Modus WEATHER)
+
+**Verantwortlich:** Noah (Daten-Schnittstelle von Clemens)  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** WEATHER-04, LED-07  
+**Status:** TODO
+
+#### Beschreibung
+
+Die Außentemperatur aus `wetterLesen()` (WEATHER-04, Clemens) über den DisplayTask (LED-07) anzeigen, optional mit einfachem Wetter-Symbol.
+
+#### Definition of Done
+
+- Temperatur (inkl. negativer Werte) korrekt dargestellt
+- fehlende Wetterdaten führen zu einer erkennbaren Ersatzanzeige statt falscher Werte
+- auf echter Hardware geprüft (`docs/TESTS.md`)
+
+### NET-05 – WLAN-Status auf der Anzeige
+
+**Verantwortlich:** Noah (Daten-Schnittstelle von Clemens)  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** NET-03, LED-07  
+**Status:** TODO
+
+#### Beschreibung
+
+Ohne Serial-Monitor ist nicht erkennbar, warum Uhr oder Wetter nicht aktuell sind. Den WLAN-Status unauffällig auf der Anzeige darstellen (z. B. ein Pixel in einer Ecke).
+
+#### Definition of Done
+
+- Status „verbunden“ / „getrennt“ auf der Matrix erkennbar
+- Status-Schnittstelle (`wlanVerbunden()`, NET-03) mit Clemens abgestimmt
+- auf echter Hardware mit WLAN aus/an geprüft
 
 ---
 
@@ -393,40 +444,6 @@ Den Wetterabruf in einen periodischen FreeRTOS-Task integrieren.
 - Host-Tests laufen weiter gegen dieselben Header
 - `secrets.h` bleibt außerhalb des Repositorys, Vorlage ist eingecheckt
 
-### TIME-03 – Uhrzeit auf der LED-Matrix (Modus CLOCK)
-
-**Verantwortlich:** Clemens  
-**Deadline:** TODO (im Team festlegen)  
-**Abhängigkeiten:** TIME-02, LED-07  
-**Status:** TODO
-
-#### Beschreibung
-
-Die Uhrzeit aus `uhrzeitLesen()` über Noahs Display-Schnittstelle (LED-07) auf der Matrix darstellen. Kein direkter Zugriff auf FastLED oder das LED-Mapping.
-
-#### Definition of Done
-
-- Stunden und Minuten gut lesbar auf der Matrix
-- Anzeige aktualisiert sich beim Minutenwechsel
-- auf echter Hardware geprüft (`docs/TESTS.md`)
-
-### WEATHER-05 – Temperatur auf der LED-Matrix (Modus WEATHER)
-
-**Verantwortlich:** Clemens  
-**Deadline:** TODO (im Team festlegen)  
-**Abhängigkeiten:** WEATHER-04, LED-07  
-**Status:** TODO
-
-#### Beschreibung
-
-Die Außentemperatur aus `wetterLesen()` über die Display-Schnittstelle anzeigen, optional mit einfachem Wetter-Symbol.
-
-#### Definition of Done
-
-- Temperatur (inkl. negativer Werte) korrekt dargestellt
-- fehlende Wetterdaten führen zu einer erkennbaren Ersatzanzeige statt falscher Werte
-- auf echter Hardware geprüft (`docs/TESTS.md`)
-
 ### WEATHER-06 – Abruf alle 15 min, veraltete Daten kennzeichnen
 
 **Verantwortlich:** Clemens  
@@ -443,23 +460,6 @@ Das Testintervall von 60 s auf 15 min umstellen (`docs/ARCHITECTURE.md`). Zu den
 - Abruf alle 15 min
 - Alter der Daten über die Schnittstelle abfragbar
 - Grenze für „veraltet“ festgelegt und dokumentiert
-
-### NET-05 – WLAN-Status auf der Anzeige
-
-**Verantwortlich:** Clemens  
-**Deadline:** TODO (im Team festlegen)  
-**Abhängigkeiten:** NET-03, LED-07  
-**Status:** TODO
-
-#### Beschreibung
-
-Ohne Serial-Monitor ist nicht erkennbar, warum Uhr oder Wetter nicht aktuell sind. Den WLAN-Status unauffällig auf der Anzeige darstellen (z. B. ein Pixel in einer Ecke).
-
-#### Definition of Done
-
-- Status „verbunden“ / „getrennt“ auf der Matrix erkennbar
-- Darstellung mit Noah abgestimmt
-- auf echter Hardware mit WLAN aus/an geprüft
 
 ---
 
@@ -756,10 +756,10 @@ Architekturbild, Aufgabenverteilung und Testergebnisse für die Abgabe zusammens
 
 ## Fairness
 
-- **Noah:** 7 Aufgaben. Wenige, aber aufwendige Tickets: Hardware-Verifikation, FastLED, Schrift/Laufschrift und der DisplayTask mit Synchronisation. Außerdem stellt er die Schnittstelle bereit, von der alle abhängen.
-- **Clemens:** 9 Aufgaben. Externe APIs (Wetter, NTP, Google Sheets), Fehlerbehandlung und zwei Tasks. Ab 2026-11-24 zusätzlich 7 Integrations- und Anzeige-Tickets (NET-03–05, TIME-03, WEATHER-05/06, INT-04), weil alle bisherigen Dev-2-Tickets erledigt sind.
-- **Nachtrag 2026-11-24:** INT-05 (Koray), INT-06 und DOC-01 (Alle) neu. Deadlines der neuen Tickets im Team festlegen, die Phasen 1–4 sind vorbei.
-- **Koray:** 10 Aufgaben. Ursprünglich 11 inklusive CLOUD-01. CLOUD-01 wurde zu Clemens verschoben, weil es reine Netzwerk-/HTTP-Arbeit ist und Koray mit Sensor, Joystick und dem kompletten Snake-Spiel sonst deutlich mehr Aufwand hätte. Die Snake-Tickets sind einzeln klein. Die Hauptverantwortung für Sheets (CLOUD-02) bleibt bei Koray.
+- **Noah:** 7 Aufgaben. Wenige, aber aufwendige Tickets: Hardware-Verifikation, FastLED, Schrift/Laufschrift und der DisplayTask mit Synchronisation. Außerdem stellt er die Schnittstelle bereit, von der alle abhängen. Ab 2026-11-24 zusätzlich TIME-03, WEATHER-05, NET-05 (Anzeige im Rendering-Bereich) → **10**.
+- **Clemens:** 9 Aufgaben. Externe APIs (Wetter, NTP, Google Sheets), Fehlerbehandlung und zwei Tasks. Ab 2026-11-24 zusätzlich NET-03, NET-04, WEATHER-06 und INT-04 (Netzwerk-Grundlage und Gerüst des Gesamtprogramms, weil er die meisten FreeRTOS-Tasks gebaut hat) → **13**.
+- **Koray:** 10 Aufgaben. Ursprünglich 11 inklusive CLOUD-01. CLOUD-01 wurde zu Clemens verschoben, weil es reine Netzwerk-/HTTP-Arbeit ist und Koray mit Sensor, Joystick und dem kompletten Snake-Spiel sonst deutlich mehr Aufwand hätte. Die Snake-Tickets sind einzeln klein. Die Hauptverantwortung für Sheets (CLOUD-02) bleibt bei Koray. Ab 2026-11-24 zusätzlich INT-05 (Modus-Wechsel per Joystick) → **11**.
+- **Verteilung 2026-11-24:** Ziel ist ungefähr gleich viele Tickets pro Person (±2) bei vergleichbarem Restaufwand. Noah hat mit LED-07 das größte offene Ticket, daher bekommt er weniger neue; Koray hat den kleinsten Restaufwand (GAME-04/05 nur Hardwaretest) und könnte bei Bedarf zusätzlich eine Sensor-Anzeige übernehmen. INT-01–03, INT-06 und DOC-01 gehören allen und zählen nicht pro Person. Deadlines der neuen Tickets im Team festlegen, die Phasen 1–4 sind vorbei.
 
 ## Done
 
