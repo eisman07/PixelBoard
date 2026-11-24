@@ -1,8 +1,10 @@
 # SPL – Status
 
-Stand: 2026-11-17 (Details in `KANBAN.md` und `docs/`)
+Stand: 2026-11-24 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
+
+- **2026-11-24, neue Tickets in `KANBAN.md` (nicht committet):** für Clemens NET-03 (gemeinsamer WlanTask), NET-04 (gemeinsame Header, zentrale `secrets.h`), TIME-03 (Uhr auf der Matrix), WEATHER-05 (Temperatur auf der Matrix), WEATHER-06 (15-min-Abruf, veraltete Daten), NET-05 (WLAN-Status), INT-04 (Gerüst Gesamtprogramm); außerdem INT-05 (Koray), INT-06 und DOC-01 (Alle). Deadlines noch im Team festlegen; Team-Board „SPL_4b_Erbas“ mit denselben IDs nachziehen.
 
 - **2026-11-17 abends, CLOUD-02 DONE (Branch `koray-dev3-hardwaretests`, Folge-PR):** `Software/SensorSheets/` sendet DHT22-Werte alle 10 min ins Blatt `dht22` (2 Sendungen „OK“, Abstand 10 min, WLAN-Ausfälle überstanden). WLAN-Lehre: ESP32 nur 2,4 GHz (Pixel: „Kompatibilität erweitern“), Reason 15 = falsches Passwort (`docs/HARDWARE.md`). `secrets.h` nur lokal. GAME-04/05 bleiben offen (Panels auf Wunsch übersprungen).
 - **2026-11-17 nachmittags, Hardwaretests (Branch `koray-dev3-hardwaretests`; PR #11 war schon vorher nur mit dem ersten Commit `25175c9` gemergt):** SENSOR-01/02 und JOY-01/02 auf dem ESP32 DONE (DHT22 an GPIO 13, 24,9 °C/39 %; Joystick 0–4095, Achsen bestätigt). JOY-02-Fehler beim Losschnappen (falsche Gegenrichtung) mit 250-ms-Sperre behoben. Beim ersten Anschluss steckte DHT22-GND auf Flash-Pin `SD3` → ESP32 bootete nicht, nach Umstecken ok (`docs/HARDWARE.md`). Offen: CLOUD-02 (`secrets.h` liegt bei eisman), GAME-04/05 (Panels nicht angeschlossen).
