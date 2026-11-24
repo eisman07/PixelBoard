@@ -77,6 +77,16 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED
 | INT-01 | Betriebszustände definieren | Alle | 09.10.2026 | – | TODO |
 | INT-02 | Tasks zusammenführen | Alle | 13.10.2026 | INT-01, LED-07, TIME-02, WEATHER-04, CLOUD-02, GAME-05 | TODO |
 | INT-03 | Gesamtsystemtest | Alle | 13.10.2026 | INT-02 | TODO |
+| NET-03 | Gemeinsamer WlanTask für das Gesamtprogramm | Clemens | TODO (im Team festlegen) | NET-02 | TODO |
+| NET-04 | Gemeinsame Header und zentrale `secrets.h` | Clemens | TODO (im Team festlegen) | NET-03 | TODO |
+| TIME-03 | Uhrzeit auf der LED-Matrix (Modus CLOCK) | Clemens | TODO (im Team festlegen) | TIME-02, LED-07 | TODO |
+| WEATHER-05 | Temperatur auf der LED-Matrix (Modus WEATHER) | Clemens | TODO (im Team festlegen) | WEATHER-04, LED-07 | TODO |
+| WEATHER-06 | Abruf alle 15 min, veraltete Daten kennzeichnen | Clemens | TODO (im Team festlegen) | WEATHER-04 | TODO |
+| NET-05 | WLAN-Status auf der Anzeige | Clemens | TODO (im Team festlegen) | NET-03, LED-07 | TODO |
+| INT-04 | Gerüst für das Gesamtprogramm | Clemens | TODO (im Team festlegen) | INT-01, NET-03 | TODO |
+| INT-05 | Modus-Wechsel per Joystick | Koray | TODO (im Team festlegen) | INT-01, JOY-02, INT-04 | TODO |
+| INT-06 | Dauertest Gesamtprogramm (≥ 1 h) | Alle | TODO (im Team festlegen) | INT-02 | TODO |
+| DOC-01 | Endbericht / Präsentation vorbereiten | Alle | TODO (im Team festlegen) | INT-03 | TODO |
 
 ---
 
@@ -349,6 +359,108 @@ Den Wetterabruf in einen periodischen FreeRTOS-Task integrieren.
 - Wetterdaten werden periodisch aktualisiert
 - Netzwerkfehler blockieren andere Tasks nicht
 
+### NET-03 – Gemeinsamer WlanTask
+
+**Verantwortlich:** Clemens  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** NET-02  
+**Status:** TODO
+
+#### Beschreibung
+
+`Software/WeatherTask/`, `Software/TimeTask/` und `Software/SensorSheets/` haben jeweils einen eigenen WlanTask. Für das Gesamtprogramm einen einzigen WlanTask bereitstellen, den alle Netzwerk-Tasks (Wetter, NTP, Sheets) gemeinsam nutzen, mit einer Abfrage wie `wlanVerbunden()`.
+
+#### Definition of Done
+
+- genau ein WlanTask verwaltet Verbindung und Reconnect
+- Wetter-, Zeit- und Sheets-Task fragen nur den Verbindungsstatus ab
+- auf dem ESP32 getestet: WLAN aus/an, alle Netzwerk-Tasks arbeiten danach weiter (`docs/TESTS.md`)
+
+### NET-04 – Gemeinsame Header und zentrale `secrets.h`
+
+**Verantwortlich:** Clemens  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** NET-03  
+**Status:** TODO
+
+#### Beschreibung
+
+`WlanReconnect.h`, `WetterParser.h` und `SheetsClient.h` liegen als Kopien in mehreren Sketch-Ordnern. Für das Gesamtprogramm eine gemeinsame Ablage festlegen und eine einzige, ignorierte `secrets.h` (WLAN, Sheets-URL) mit Vorlage `secrets.example.h` verwenden.
+
+#### Definition of Done
+
+- jeder Header existiert im Gesamtprogramm nur einmal
+- Host-Tests laufen weiter gegen dieselben Header
+- `secrets.h` bleibt außerhalb des Repositorys, Vorlage ist eingecheckt
+
+### TIME-03 – Uhrzeit auf der LED-Matrix (Modus CLOCK)
+
+**Verantwortlich:** Clemens  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** TIME-02, LED-07  
+**Status:** TODO
+
+#### Beschreibung
+
+Die Uhrzeit aus `uhrzeitLesen()` über Noahs Display-Schnittstelle (LED-07) auf der Matrix darstellen. Kein direkter Zugriff auf FastLED oder das LED-Mapping.
+
+#### Definition of Done
+
+- Stunden und Minuten gut lesbar auf der Matrix
+- Anzeige aktualisiert sich beim Minutenwechsel
+- auf echter Hardware geprüft (`docs/TESTS.md`)
+
+### WEATHER-05 – Temperatur auf der LED-Matrix (Modus WEATHER)
+
+**Verantwortlich:** Clemens  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** WEATHER-04, LED-07  
+**Status:** TODO
+
+#### Beschreibung
+
+Die Außentemperatur aus `wetterLesen()` über die Display-Schnittstelle anzeigen, optional mit einfachem Wetter-Symbol.
+
+#### Definition of Done
+
+- Temperatur (inkl. negativer Werte) korrekt dargestellt
+- fehlende Wetterdaten führen zu einer erkennbaren Ersatzanzeige statt falscher Werte
+- auf echter Hardware geprüft (`docs/TESTS.md`)
+
+### WEATHER-06 – Abruf alle 15 min, veraltete Daten kennzeichnen
+
+**Verantwortlich:** Clemens  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** WEATHER-04  
+**Status:** TODO
+
+#### Beschreibung
+
+Das Testintervall von 60 s auf 15 min umstellen (`docs/ARCHITECTURE.md`). Zu den Wetterdaten den Zeitpunkt des letzten erfolgreichen Abrufs mitliefern, damit die Anzeige veraltete Werte kennzeichnen kann.
+
+#### Definition of Done
+
+- Abruf alle 15 min
+- Alter der Daten über die Schnittstelle abfragbar
+- Grenze für „veraltet“ festgelegt und dokumentiert
+
+### NET-05 – WLAN-Status auf der Anzeige
+
+**Verantwortlich:** Clemens  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** NET-03, LED-07  
+**Status:** TODO
+
+#### Beschreibung
+
+Ohne Serial-Monitor ist nicht erkennbar, warum Uhr oder Wetter nicht aktuell sind. Den WLAN-Status unauffällig auf der Anzeige darstellen (z. B. ein Pixel in einer Ecke).
+
+#### Definition of Done
+
+- Status „verbunden“ / „getrennt“ auf der Matrix erkennbar
+- Darstellung mit Noah abgestimmt
+- auf echter Hardware mit WLAN aus/an geprüft
+
 ---
 
 ## Koray – Sensor / Joystick / Snake / Sheets
@@ -574,12 +686,79 @@ Das Gesamtsystem auf echter Hardware testen: Uhr, Wetter, Sensor, Google Sheets,
 - Ergebnisse als bestanden/fehlgeschlagen in `docs/TESTS.md` dokumentiert
 - gefundene Fehler als neue Kanban-Aufgaben erfasst
 
+### INT-04 – Gerüst für das Gesamtprogramm
+
+**Verantwortlich:** Clemens  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** INT-01, NET-03  
+**Status:** TODO
+
+#### Beschreibung
+
+Einen gemeinsamen Sketch anlegen, in den alle Bereiche ihre Tasks einhängen (Grundlage für INT-02). Task-Liste mit Prioritäten und Stack-Größen festlegen.
+
+#### Definition of Done
+
+- Sketch kompiliert mit `CPUFreq=160`
+- Task-Tabelle (Name, Priorität, Stack, Verantwortlicher) in `docs/ARCHITECTURE.md`
+- jeder Bereich weiß, wo er seinen Task einträgt
+
+### INT-05 – Modus-Wechsel per Joystick
+
+**Verantwortlich:** Koray  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** INT-01, JOY-02, INT-04  
+**Status:** TODO
+
+#### Beschreibung
+
+Den Zustandsautomaten aus INT-01 umsetzen: Joystick-Eingaben wechseln zwischen den Betriebszuständen (z. B. CLOCK, WEATHER, SENSOR, SNAKE) und aktivieren bzw. pausieren die passenden Tasks.
+
+#### Definition of Done
+
+- alle Modi per Joystick erreichbar
+- kurzer und langer Tastendruck bleiben unterscheidbar
+- auf echter Hardware geprüft (`docs/TESTS.md`)
+
+### INT-06 – Dauertest Gesamtprogramm
+
+**Verantwortlich:** Alle  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** INT-02  
+**Status:** TODO
+
+#### Beschreibung
+
+Das Gesamtprogramm mindestens 1 h laufen lassen und freien Heap sowie Stack-Reserven (`uxTaskGetStackHighWaterMark`) regelmäßig ausgeben.
+
+#### Definition of Done
+
+- mindestens 1 h ohne Neustart
+- Heap sinkt nicht stetig
+- Stack-Reserven je Task in `docs/TESTS.md` dokumentiert
+
+### DOC-01 – Endbericht / Präsentation vorbereiten
+
+**Verantwortlich:** Alle  
+**Deadline:** TODO (im Team festlegen)  
+**Abhängigkeiten:** INT-03  
+**Status:** TODO
+
+#### Beschreibung
+
+Architekturbild, Aufgabenverteilung und Testergebnisse für die Abgabe zusammenstellen.
+
+#### Definition of Done
+
+- Bericht bzw. Präsentation fertig und im Team abgestimmt
+
 ---
 
 ## Fairness
 
 - **Noah:** 7 Aufgaben. Wenige, aber aufwendige Tickets: Hardware-Verifikation, FastLED, Schrift/Laufschrift und der DisplayTask mit Synchronisation. Außerdem stellt er die Schnittstelle bereit, von der alle abhängen.
-- **Clemens:** 9 Aufgaben. Externe APIs (Wetter, NTP, Google Sheets), Fehlerbehandlung und zwei Tasks.
+- **Clemens:** 9 Aufgaben. Externe APIs (Wetter, NTP, Google Sheets), Fehlerbehandlung und zwei Tasks. Ab 2026-11-24 zusätzlich 7 Integrations- und Anzeige-Tickets (NET-03–05, TIME-03, WEATHER-05/06, INT-04), weil alle bisherigen Dev-2-Tickets erledigt sind.
+- **Nachtrag 2026-11-24:** INT-05 (Koray), INT-06 und DOC-01 (Alle) neu. Deadlines der neuen Tickets im Team festlegen, die Phasen 1–4 sind vorbei.
 - **Koray:** 10 Aufgaben. Ursprünglich 11 inklusive CLOUD-01. CLOUD-01 wurde zu Clemens verschoben, weil es reine Netzwerk-/HTTP-Arbeit ist und Koray mit Sensor, Joystick und dem kompletten Snake-Spiel sonst deutlich mehr Aufwand hätte. Die Snake-Tickets sind einzeln klein. Die Hauptverantwortung für Sheets (CLOUD-02) bleibt bei Koray.
 
 ## Done
