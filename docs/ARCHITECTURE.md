@@ -144,3 +144,45 @@ Details und Einrichtung: `docs/SHEETS.md`. ESP32 → HTTPS-POST (JSON `{"typ":�
 - Modi: START („SNAKE“/„GO!“) → LAEUFT ↔ PAUSE (Taster kurz) → ENDE („OVER“ bzw. „WIN!“ und Punkte); Taster lang = Neustart. Farben: Kopf weiß, Körper grün, Futter rot (bei unbekannter Farbreihenfolge trotzdem unterscheidbar).
 - Nur der SnakeTask greift auf die Anzeige zu, daher kein Mutex. Für INT-02 die direkten `LedDisplay`-Aufrufe durch die Schnittstelle des DisplayTasks (LED-07) ersetzen und den Task je nach Betriebszustand (INT-01) pausieren.
 - Header-Kopien im Sketch-Ordner wie bei WeatherTask (Gleichheit per `cmp`, `docs/TESTS.md`).
+
+## Betriebszustände und Moduswechsel (INT-05, Vorschlag für INT-01)
+
+> **Status:** Vorschlag von Koray (2026-11-24), im Team als INT-01 zu bestätigen. Umgesetzt und auf dem ESP32 getestet als Standalone mit FreeRTOS (`Software/ModusTest/`), noch nicht im Gesamtprogramm (INT-04).
+
+**Modi:** `CLOCK` → `WEATHER` → `SENSOR` → `SNAKE` → wieder `CLOCK` (im Kreis). Start in `CLOCK`.
+
+| Eingabe | außerhalb des Spiels | im laufenden Snake-Spiel |
+|---|---|---|
+| Hebel RIGHT / LEFT | nächster / vorheriger Modus | Snake-Richtung |
+| Hebel UP / DOWN | keine Wirkung | Snake-Richtung |
+| kurz | nur im SNAKE-Startbild: Spiel starten | Pause / weiter |
+| lang | keine Wirkung | Spiel beenden → SNAKE-Startbild |
+
+Das Spiel fängt den Hebel nie ungefragt ein: Wer mit RIGHT blättert, landet im SNAKE-Startbild und blättert mit dem nächsten RIGHT weiter. Nach Game Over (Meldung des Spiels) gilt wieder die linke Spalte. Für das Gesamtprogramm bedeutet das: Im bisherigen GAME-05-Sketch war lang = Neustart; im Gesamtprogramm entscheidet der Moduswechsel (lang = beenden, kurz im Startbild = neues Spiel).
+
+**Welche Tasks laufen (Vorschlag):**
+
+| Task | CLOCK | WEATHER | SENSOR | SNAKE |
+|---|---|---|---|---|
+| WlanTask, TimeTask, WeatherTask (Abruf), SensorTask + SheetsTask (Logging), DisplayTask, Eingabe/Modus | läuft | läuft | läuft | läuft |
+| Uhr-Anzeige (TIME-03) | läuft | pausiert | pausiert | pausiert |
+| Wetter-Anzeige (WEATHER-05) | pausiert | läuft | pausiert | pausiert |
+| Sensor-Anzeige | pausiert | pausiert | läuft | pausiert |
+| SnakeTask (Spieltakt) | – | – | – | nur bei laufendem Spiel |
+
+Datenquellen laufen immer weiter (Uhrzeit, Wetter, Sheets-Logging alle 10 min), nur die Anzeigen wechseln.
+
+**Umsetzung:**
+- `Software/Modus/ModusWechsel.h` (ohne Arduino, Host-Test `Software/tests/test_moduswechsel.cpp`): `Modus::Wechsel` mit `richtung(r)`, `kurz()`, `lang()`, `spielEnde()`; jede Methode liefert ein `Ergebnis` (Modus gewechselt? vorher/nachher, `SnakeBefehl` STARTEN/RICHTUNG/PAUSE/BEENDEN).
+- `Software/ModusTest/ModusTest.ino`:
+
+| Task | Priorität | Stack | Aufgabe |
+|---|---|---|---|
+| `EingabeTask` | 3 | 4096 | Joystick alle 10 ms, Richtungswechsel und kurz/lang in `eingabeQueue` |
+| `ModusTask` | 2 | 4096 | wartet blockierend auf `eingabeQueue`, führt `Modus::Wechsel` aus, setzt genau ein Modus-Bit in einer Event-Group, Snake-Befehle in `snakeQueue` |
+| `ClockTask`, `WeatherTask`, `SensorTask` | 1 | 4096 | Platzhalter-Anzeigen: `xEventGroupWaitBits` auf ihr Modus-Bit → pausiert (0 % CPU), solange ein anderer Modus aktiv ist |
+| `SnakeTask` | 1 | 4096 | echtes Spielmodell, Takt 500 ms nur bei laufendem Spiel, meldet Game Over an den ModusTask |
+
+- Pausieren über Event-Group-Bits statt `vTaskSuspend`: Ein Task hält dann immer an einer sicheren Stelle an und nie mitten in `Serial.printf` oder mit einem gehaltenen Mutex.
+- Für INT-04/INT-02: Platzhalter durch TIME-03, WEATHER-05 und die Sensor-Anzeige ersetzen; diese warten genauso auf ihr Modus-Bit. Der SnakeTask aus GAME-05 bekommt seine Befehle aus `snakeQueue` statt direkt vom Joystick.
+

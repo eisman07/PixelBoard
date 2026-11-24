@@ -1,5 +1,13 @@
 # Tests
 
+## INT-05 Moduswechsel per Joystick (2026-11-24, Koray)
+
+- **Ausgeführt und bestanden:** `test_moduswechsel` – „Alle 35 Tests bestanden“ (Blättern RIGHT/LEFT im Kreis, alle 4 Modi aus jedem Start in beide Richtungen erreichbar, UP/DOWN/kurz/lang außerhalb des Spiels ohne Wirkung, SNAKE-Startbild: Weiterblättern möglich, kurz = Start, im Spiel alle Richtungen an Snake und kein Moduswechsel, kurz = Pause, lang = Beenden, Game Over gibt den Joystick zurück). Alle anderen Host-Tests und `scripts/tests` auf dem Branch weiter grün.
+- **Ausgeführt und bestanden:** `Software/ModusTest/` kompiliert ohne Warnungen im eigenen Code (`CPUFreq=160`, 294891 Bytes = 22 % Flash); `cmp` der 5 Header-Kopien gegen die Originale: identisch.
+- **Ausgeführt und bestanden (ESP32, Joystick an GPIO 34/35/14):** Start in CLOCK. RIGHT ×4: CLOCK → WEATHER → SENSOR → SNAKE → CLOCK; LEFT: CLOCK → SNAKE. Nur die Anzeige des aktiven Modus gab Lebenszeichen aus; die CLOCK-Anzeige zählte nach der Rückkehr bei #8 weiter (vorher #7) → pausiert, nicht neu gestartet. Im SNAKE-Startbild kurz → „Spiel gestartet“; im Spiel UP/LEFT/DOWN als Snake-Richtung übernommen, LEFT wechselte **nicht** den Modus; kurz → Pause, kurz → weiter (2×); eine Richtung während der Pause wurde ignoriert; lang → „Spiel beendet“, danach RIGHT → CLOCK. Kurz und lang wurden jedes Mal richtig unterschieden.
+- **Nicht ausgeführt:** Game Over durch Wand-/Selbstkollision auf der Hardware (nur Host-Test), Einbau ins Gesamtprogramm (INT-04 fehlt), Anzeige auf der LED-Matrix.
+- **Befund Aufbau (vor dem Test):** ESP32 steckte um 180° gedreht im Klemmen-Adapter → jede Klemme an einem anderen Pin, Upload scheiterte mit „Wrong boot mode detected (0xb)“ (GPIO 2 durch den Joystick auf high). Nach dem Drehen normal. Außerdem kurze USB-Abbrüche („Device not configured“); verwendetes Board diesmal MAC `b8:d6:1a:b8:51:08` (nicht das vom 2026-11-17).
+
 ## NET-03 Gemeinsamer WlanTask (2026-11-24)
 
 - **Ausgeführt und bestanden:** `Software/WlanTask/` kompiliert ohne Warnungen für das Projekt-Board (`esp32:esp32:esp32:CPUFreq=160`, 899592 Bytes = 68 % Flash) und für ESP32-S3 (`esp32:esp32:esp32s3`, 65 %). `cmp` der Kopie `WlanReconnect.h` gegen `Software/WLAN_Reconnect/`: identisch. Host-Test `test_wlanreconnect`: „Alle 17 Tests bestanden“.
