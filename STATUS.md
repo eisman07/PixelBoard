@@ -4,7 +4,7 @@ Stand: 2026-11-24 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
 
-- **2026-11-24, NET-03 IN PROGRESS (Branch `clemens-net03-wlantask`):** gemeinsamer WlanTask `Software/WlanTask/WlanTask.h` (`wlanVerbunden()`, `wlanWarten()`, `wlanStatusLesen()`, Trenngrund-Ausgabe). Test WLAN aus/an auf einem ESP32-S3-Testboard bestanden (alle drei Stellvertreter-Tasks arbeiten nach Reconnect weiter, Anzeige lückenlos); das Projekt-ESP32 wurde zwischendurch nicht mehr am USB erkannt → Test dort ausstehend. Lehre: Hotspot „ClePhone“ sendete trotz Neustart zunächst nur 5 GHz (Grund 201); der Name unterscheidet Groß-/Kleinschreibung (`docs/TESTS.md`).
+- **2026-11-24, NET-03 DONE:** gemeinsamer WlanTask `Software/WlanTask/WlanTask.h` (`wlanVerbunden()`, `wlanWarten()`, `wlanStatusLesen()`, Trenngrund-Ausgabe), mit PR #16 in main. Auf dem Projekt-ESP32 bestanden: Hotspot aus/an, spontaner Abriss, falsches Passwort (Grund 15); alle Host-Tests (9 C++ + 28 Python) grün (`docs/TESTS.md`). Lehre: Hotspot „ClePhone“ nach „Kompatibilität erweitern“ neu starten, sonst nur 5 GHz (Grund 201).
 
 - **2026-11-24, Ticketverteilung angeglichen (`KANBAN.md` → Fairness):** Clemens 13 (neu NET-03, NET-04, WEATHER-06, INT-04), Noah 10 (neu TIME-03, WEATHER-05, NET-05), Koray 11 (neu INT-05); gemeinsam INT-06 und DOC-01. Die neuen Tickets kamen mit PR #14 nach main, die Umverteilung auf Branch `clemens-ticketverteilung`. Deadlines noch im Team festlegen; Team-Board „SPL_4b_Erbas“ nachziehen.
 

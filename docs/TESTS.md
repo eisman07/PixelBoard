@@ -6,7 +6,13 @@
 - **Ausgeführt und bestanden (Projekt-ESP32, ohne erreichbares WLAN):** WlanTask versucht es mit 2/4/8/16/30 s Wartezeit; WetterTest überspringt, ZeitTest wartet, SheetsTest bricht nach 5 s ab; Anzeige lückenlos (#1–#215).
 - **Ausgeführt, Befund:** Lange keine Verbindung, Trenngrund 201 (Netz nicht gefunden). WLAN-Scan auf dem Board zeigte den Hotspot nicht; Ursache: Hotspot sendete nur auf 5 GHz. Danach Trenngrund-Ausgabe dauerhaft in `WlanTask.h` eingebaut.
 - **Ausgeführt und bestanden (ESP32-S3-Testboard statt Projekt-ESP32, da dieses nicht mehr erkannt wurde):** Hotspot auf 2,4 GHz (Kanal 6) → Verbindung beim 1. Versuch. Alle drei Netzwerk-Tasks lösten ihren Server per DNS auf (nach 70 s: Wetter 6, Zeit 5, Sheets 4 erfolgreich, 0 Fehler). Hotspot ca. 30 s aus → Verlust bei ca. 101 s erkannt (Grund 200), Wetter 4× übersprungen, Zeit wartete, Sheets 2× verschoben, Versuche 2–5 mit 2/4/8 s Pause; wieder verbunden bei ca. 146 s, danach arbeiteten alle drei Tasks weiter. Anzeige #9–#230 lückenlos.
-- **Ausstehend:** Derselbe Test auf dem Projekt-ESP32 (`/dev/cu.usbserial-0001`) mit `CPUFreq=160`.
+- **Ausgeführt und bestanden (Projekt-ESP32, `CPUFreq=160`, 2026-11-24):** Verbindung mit „ClePhone“; ein spontaner Abriss nach ca. 18 s (Grund 200, Beacon-Timeout) wurde ohne Eingriff nach ca. 13 s behoben. Danach 97 s stabil, alle drei Tasks erfolgreich. Hotspot ca. 30 s aus → Verlust bei ca. 202 s erkannt, Wetter übersprang, Zeit wartete, Sheets verschob, Wartezeiten 2/4/8/16 s; wieder verbunden bei ca. 273 s, danach alle drei Tasks weiter erfolgreich (Stand 328 s: Wetter 22 ok/1 Fehler, Zeit 18/0, Sheets 12/0). Anzeige #1–#327 lückenlos, kein Neustart. Der eine DNS-Fehler fiel in den spontanen Abriss.
+- **Ausgeführt und bestanden (falsches Passwort, Kopie des Sketches im Scratchpad, echte `secrets.h` unverändert):** Trenngrund 15 wird ausgegeben, WlanTask wartet 2/4/8 s zwischen Versuchen, Wetter-/Zeit-/Sheets-Test und Anzeige laufen weiter. Damit ist auch der offene NET-01-Fall „sichtbares Netz, falsches Passwort“ geprüft. Danach wieder der echte Sketch aufgespielt.
+
+## Host-Tests Gesamtlauf (2026-11-24)
+
+- **Ausgeführt und bestanden (0 Compiler-Warnungen):** `test_wlanreconnect` 17/17, `test_wetterparser` 24/24, `test_ledmatrix`, `test_ledscroller`, `test_ledtext` (jeweils „bestanden“), `test_snake` 67/67, `test_joystickrichtung` 39/39, `test_joystick` 12/12, `test_dhtmesswert` 12/12; `python3 -m unittest discover -s scripts/tests`: 28 Tests OK.
+- **Weiter offen (nicht ausführbar ohne Panels/Joystick bzw. Sichtprüfung):** GAME-04/05 Hardwaretest, LED-02, Sichtprüfungen in Google Sheets und Creo.
 
 ## Koray (Dev 3): Hardwaretests am ESP32 (2026-11-17, Nachmittag)
 
@@ -103,7 +109,7 @@ Host-Tests und Builds (vor den Hardwaretests oben). Host-Tests auf macOS (Apple 
 - **Ausgeführt, bestanden:** Mit neuem USB-Kabel direkt am Mac kein Brownout mehr (Ursache war Kabel/Versorgung). Netz-Scan liefert 10 Netze (2,4 GHz).
 - **Ausgeführt, fehlgeschlagen:** Hotspot nicht in der Scan-Liste → „Getrennt (Status 6)“. VERMUTUNG: Hotspot nicht aktiv oder nicht im 2,4-GHz-Band.
 - **Ausgeführt und bestanden (2026-11-10):** Nach Aktivieren des Handy-Hotspots (2,4 GHz) Serieller Monitor: „Status: VERBUNDEN, IP 172.20.10.2, -44 dBm“ alle 5 s, stabil. Fehlerfall (Netz nicht verfügbar) zuvor erkannt und gemeldet („FEHLER … Getrennt (Status 6)“, neuer Versuch).
-- **Nicht ausgeführt:** Fehlerfall mit sichtbarem Netz und falschem Passwort. Hinweis: ESP32-Core 3.3.8 meldet nicht gefundene SSID als Status 6 „Getrennt“, nicht als „SSID nicht gefunden“.
+- **Nachgeholt 2026-11-24 (siehe NET-03, Trenngrund 15):** Fehlerfall mit sichtbarem Netz und falschem Passwort. Ursprünglich nicht ausgeführt. Hinweis: ESP32-Core 3.3.8 meldet nicht gefundene SSID als Status 6 „Getrennt“, nicht als „SSID nicht gefunden“.
 
 ## Laufschrift (2026-11-10)
 
