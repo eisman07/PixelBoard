@@ -1,5 +1,18 @@
 # Tests
 
+## LED-07 DisplayTask (2026-11-24)
+
+Host-Tests auf macOS (Apple clang, `-std=c++11 -Wall -Wextra -Wpedantic`), Builds mit `arduino-cli` (ESP32-Core 3.3.7, `esp32:esp32:esp32:CPUFreq=160`, `--warnings all`, FastLED 3.10.9).
+
+- **Ausgeführt und bestanden:** `test_displaybild` – „Alle DisplayBild-Tests bestanden“ (Bildgröße 32×16 und schwarzer Start; `setPixel` an allen Rändern, Ablehnen außerhalb; `fuellen`/`leeren`; `fuelleRechteck` löscht nur das obere Panel und schneidet am Rand ab; `ausgeben` meldet jeden Pixel genau einmal und landet über `xyZuIndex` am richtigen Index; `TextStift` mit/ohne Hintergrund und Versatz; Laufschrift mit `dy = 8` löscht das obere Panel nicht).
+- **Ausgeführt und bestanden:** Alle bisherigen Host-Tests weiter grün (`test_ledmatrix`, `test_ledtext`, `test_ledscroller`, `test_wlanreconnect` 17, `test_wetterparser` 24, `test_snake` 67, `test_joystickrichtung` 39, `test_joystick` 12, `test_dhtmesswert` 12).
+- **Ausgeführt und bestanden:** Builds ohne Warnungen im eigenen Code: `Software/DisplayTaskDemo/` (363763 Bytes = 27 % Flash, 28424 Bytes globale Variablen) und `Software/LedMatrix/` (347807 Bytes = 26 %; der Ordner enthält jetzt auch `DisplayTask.cpp`). Einzige Warnung stammt aus FastLED/ESP-IDF (`periph_ctrl.h` veraltet).
+- **Ausgeführt und bestanden:** `cmp` aller Kopien in `Software/DisplayTaskDemo/` gegen `Software/LedMatrix/`: identisch.
+- **Nicht host-getestet:** Mutex, Notification und `show()` laufen nur auf dem ESP32. Sie sind im folgenden Hardwaretest geprüft.
+- **Ausgeführt und bestanden (Hardware, 2026-11-24):** `Software/DisplayTaskDemo/` mit `CPUFreq=160` an `/dev/cu.usbserial-0001` hochgeladen, beide Panels angeschlossen (oben GPIO 25, unten GPIO 26). Laut Nutzer: oben zählt „MM:SS“ jede Sekunde weiter, unten läuft „DISPLAYTASK LED-07“ gleichmäßig, kein Flackern oder Zerreißen. Seriell (9600 Baud) alle 5 s gleichbleibend: +67/+68 `zeichne()` und ebenso viele Frames (jeder Aufruf wird ausgegeben, 12,5/s Laufschrift + 1/s Zähler), `show` 9988–9990 µs (max. 10319 µs, beide Panels zusammen), freier Stack des DisplayTasks konstant 2788 B. Bis ca. 110 s Laufzeit (1485 Frames) keine Neustarts.
+- **Bestanden laut Nutzer:** Die Laufschrift (`CRGB(0, 255, 0)`, Einstellung `GRB`) ist grün. Rot/Blau damit noch nicht unterschieden (`docs/HARDWARE.md`).
+- **Nicht ausgeführt:** Dauerlauf ≥ 10 min (folgt mit INT-06).
+
 ## Koray (Dev 3): Hardwaretests am ESP32 (2026-11-17, Nachmittag)
 
 ESP32 an `/dev/cu.usbserial-0001`, Sketches mit `CPUFreq=160` hochgeladen, seriell mit 9600 Baud mitgeschnitten (Mac-Zeitstempel).

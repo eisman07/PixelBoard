@@ -16,6 +16,7 @@ Projektregeln und Struktur stehen in `AGENTS.md` (gemeinsam mit anderen Agenten 
 - Host-Test WLAN-Reconnect: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../WLAN_Reconnect test_wlanreconnect.cpp -o test_wlanreconnect && ./test_wlanreconnect`
 - Host-Test Wetter-Parser: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../Weather_Test test_wetterparser.cpp -o test_wetterparser && ./test_wetterparser`
 - Host-Test LED-Mapping: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../LedMatrix test_ledmatrix.cpp -o test_ledmatrix && ./test_ledmatrix`
+- Host-Test DisplayBild (LED-07): `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../LedMatrix test_displaybild.cpp -o test_displaybild && ./test_displaybild`
 - Host-Test Snake: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../Snake -I../Joystick test_snake.cpp -o test_snake && ./test_snake`
 - Host-Test Joystick-Richtung: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../Joystick test_joystickrichtung.cpp -o test_joystickrichtung && ./test_joystickrichtung`
 - Host-Test Joystick-Klasse: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -Istubs -I../Joystick test_joystick.cpp -o test_joystick && ./test_joystick`

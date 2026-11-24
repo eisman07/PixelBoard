@@ -54,6 +54,28 @@ Entscheidung: eigene Bitmap-Schrift statt externer LED-Textbibliothek. Das hält
 
 `Software/LedMatrix/LedMatrix.ino` ist ein Arduino-Sketch und zeigt „PIXELBOARD“ als Laufschrift auf der 32×16-Matrix. `LedDisplay::begin()` initialisiert dafür GPIO 25 und GPIO 26 als getrennte Datenleitungen für die beiden Panels. Die Laufschrift wurde am 10.11.2026 für ESP32 Dev Module und FastLED gebaut und laut Nutzer auf beiden Panels erfolgreich angezeigt. LED 0 und die Ausrichtung beider Panels wurden an der Hardware verifiziert; der systematische Eckpixeltest bleibt als LED-02 offen.
 
+## DisplayTask (LED-07)
+
+`Software/LedMatrix/DisplayTask.h/.cpp` macht die Anzeige zu einem FreeRTOS-Task. Er ist der einzige Task, der `LedDisplay`/FastLED verwendet; alle anderen Module zeichnen über
+
+```cpp
+DisplayTask::zeichne([](DisplayBild::Bild &bild) {
+  bild.fuelleRechteck(0, 0, 32, 8, DisplayBild::SCHWARZ);   // nur den eigenen Bereich löschen
+  LedText::zeichneText(1, 1, "12:34", DisplayBild::TextStift(bild, DisplayBild::WEISS));
+});
+```
+
+- `DisplayBild.h` (ohne Arduino, host-getestet): `Bild` mit 32×16 `Farbe`-Werten (r, g, b; ca. 1,5 KB), `setPixel`/`pixel` mit Abschneiden außerhalb, `fuellen`, `leeren`, `fuelleRechteck` und `ausgeben(writer)`. `TextStift` verbindet `LedText`/`LedScroller` mit dem Bild, optional mit Versatz (z. B. `dy = 8` fürs untere Panel) und Hintergrundfarbe. Die physische Verkabelung kennt weiterhin nur `LedMatrix.h`.
+- Übergabe: **ein gemeinsames Bild unter Mutex + Task-Notification.** `zeichne()` nimmt den Mutex, ruft den Zeichner auf, gibt den Mutex frei und weckt den DisplayTask mit `xTaskNotifyGive()`. Der DisplayTask blockiert in `ulTaskNotifyTake(pdTRUE, portMAX_DELAY)` (kein Busy-Loop), kopiert das Bild unter Mutex in eine eigene Kopie, gibt den Mutex frei und gibt die Kopie außerhalb des Mutex über `LedDisplay::setPixel()` und `show()` aus. Danach wartet er 20 ms; Meldungen in dieser Zeit ergeben einen gemeinsamen Frame (max. 50 Frames/s).
+- Entscheidung Mutex statt Queue: Module ändern oft nur einen Teil der Anzeige (z. B. WLAN-Status-Pixel über der Uhr, NET-05). Mit einem gemeinsamen Bild geht das direkt; eine Queue müsste ganze Frames (je 1,5 KB) oder eigene Zeichenbefehle transportieren. Der Mutex verhindert, dass ein halb gezeichnetes Bild ausgegeben wird; `show()` läuft ohne Mutex, damit Module währenddessen weiterzeichnen können.
+- Regeln: Zeichner kurz halten, darin nicht blockieren und `zeichne()` nicht verschachteln (Mutex nicht rekursiv). Vor `DisplayTask::starte()` liefert `zeichne()` `false` und zeichnet nichts. `DisplayTask::statistik()` liefert Frames, `zeichne()`-Aufrufe, `show()`-Dauer und freien Stack.
+
+| Task | Priorität | Stack | Aufgabe |
+|---|---|---|---|
+| `DisplayTask` | 3 (Standard) | 4096 | wartet auf Notification, kopiert Bild unter Mutex, `LedDisplay::show()`, danach 20 ms Pause |
+
+`Software/DisplayTaskDemo/DisplayTaskDemo.ino` (Standalone mit FreeRTOS): ZaehlerTask (1 s, Laufzeit „MM:SS“ weiß oben), LauftextTask (80 ms, grüne Laufschrift unten), StatistikTask (5 s, seriell). Beide Zeichner arbeiten unabhängig im selben Bild. Header-Kopien im Sketch-Ordner (Gleichheit per `cmp`). Für INT-02: `SnakeTask`, die Uhr (TIME-03), das Wetter (WEATHER-05) und den WLAN-Status (NET-05) auf `DisplayTask::zeichne()` umstellen.
+
 ## Netzwerk-Standalone-Tests (Dev 2)
 
 Drei eigenständige Sketches, jeweils ohne eigenen FreeRTOS-Task (laut Tickets), mit lokaler, per `.gitignore` ausgeschlossener `secrets.h` (WLAN-SSID/Passwort; Vorlage `secrets.example.h`). Jeder Sketch-Ordner braucht eine eigene `secrets.h`, weil die Arduino-Toolchain nur den Sketch-Ordner kompiliert.

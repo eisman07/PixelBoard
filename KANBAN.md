@@ -54,7 +54,7 @@ Joystick-Klasse, FreeRTOS-Grundprogramm (auf echter Hardware getestet), XY→LED
 | LED-04 | setPixel implementieren | Noah | 06.10.2026 | LED-03 | DONE (2026-11-10) |
 | LED-05 | Kleine Schrift darstellen | Noah | 09.10.2026 | LED-04 | DONE (2026-11-10) |
 | LED-06 | Laufschrift | Noah | 09.10.2026 | LED-05 | DONE (2026-11-10) |
-| LED-07 | DisplayTask | Noah | 13.10.2026 | LED-04 | TODO |
+| LED-07 | DisplayTask | Noah | 13.10.2026 | LED-04 | DONE (2026-11-24) |
 | NET-01 | WLAN Standalone-Test | Clemens | 02.10.2026 | – | DONE (2026-11-10) |
 | TIME-01 | NTP Standalone-Test | Clemens | 02.10.2026 | NET-01 | DONE (2026-11-10) |
 | NET-02 | WLAN-Reconnect | Clemens | 06.10.2026 | NET-01 | DONE (2026-11-10) |
@@ -199,7 +199,7 @@ Text horizontal über die Matrix laufen lassen, aufbauend auf LED-05.
 **Verantwortlich:** Noah  
 **Deadline:** 13.10.2026  
 **Abhängigkeiten:** LED-04  
-**Status:** TODO
+**Status:** DONE – `Software/LedMatrix/DisplayTask.h/.cpp` + `DisplayBild.h`, Demo `Software/DisplayTaskDemo/` (2026-11-24). Schnittstelle `DisplayTask::zeichne([](DisplayBild::Bild &bild) { … })`: gemeinsames Bild unter Mutex, DisplayTask wartet per Task-Notification (kein Busy-Loop), nur er ruft FastLED auf. Host-Test `test_displaybild` bestanden; auf der Matrix getestet (2026-11-24): zwei Tasks zeichnen gleichzeitig ohne Flackern, `show()` ca. 10 ms, Stack konstant (`docs/TESTS.md`).
 
 #### Beschreibung
 
@@ -786,3 +786,4 @@ Architekturbild, Aufgabenverteilung und Testergebnisse für die Abgabe zusammens
 | GAME-01: Snake-Datenmodell (32×16, Ringpuffer, Bewegung, Umkehrsperre), Host-Tests bestanden (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |
 | GAME-02: Futter auf freien Feldern, Fressen, Wachstum (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |
 | GAME-03: Wand-/Selbstkollision, Game Over (17.11.2026) | `Software/Snake/SnakeSpiel.h`, `Software/tests/test_snake.cpp` |
+| LED-07: DisplayTask (FreeRTOS), Module zeichnen über `DisplayTask::zeichne()` in ein Mutex-geschütztes Bild, kein Busy-Loop, auf der Matrix getestet (24.11.2026) | `Software/LedMatrix/DisplayTask.h/.cpp`, `Software/DisplayTaskDemo/`, `docs/TESTS.md` |

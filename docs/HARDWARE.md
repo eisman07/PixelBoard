@@ -68,8 +68,9 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 
 - **Bestätigt:** Ein einzelnes 8×32-Panel zeigte den Text „PIXEL“ mit `Software/LedMatrix/LedMatrix.ino`; Dateneingang an GPIO 25. Der Nutzer bestätigte die Anzeige nach erfolgreichem Upload.
 - **Bestätigt laut Nutzer (2026-11-10):** Die Laufschrift „PIXELBOARD“ wird mit beiden separat angeschlossenen Panels angezeigt; oberes Panel an GPIO 25, unteres Panel an GPIO 26. Der Test belegt die Ausgabe über beide Kanäle.
+- **Teilweise bestätigt laut Nutzer (2026-11-24, LED-07):** Mit der Einstellung `GRB` (`PIXELBOARD_LED_COLOR_ORDER`) erscheint `CRGB(0, 255, 0)` grün (Laufschrift in `Software/DisplayTaskDemo/`). Damit liegt Grün an der richtigen Stelle; ob Rot und Blau vertauscht sind (GRB vs. GBR), ist noch nicht geprüft (z. B. mit rotem Futter in `Software/SnakeTask/`).
 - **Bestätigt laut Nutzer (2026-11-10):** Diagnose markiert bei beiden Panels LED 0 oben links und LED 1 darunter. Nach Entfernen der zuvor angenommenen 180°-Drehung läuft „PIXELBOARD“ aufrecht und durchgehend über beide Panels; die logische Anordnung ist 32×16.
-- **Noch nicht geprüft:** Systematischer Test der vier Matrixecken. Die genaue Versorgung und die Farbreihenfolge bleiben UNKNOWN.
+- **Noch nicht geprüft:** Systematischer Test der vier Matrixecken. Die genaue Versorgung bleibt UNKNOWN; von der Farbreihenfolge ist nur Grün bestätigt (2026-11-24).
 
 ### WLAN für den ESP32 (2026-11-17, Koray)
 
@@ -80,4 +81,4 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 
 - `UNKNOWN`: Konkrete ESP32-Boardvariante (Modul laut Aufdruck ESP-WROOM-32 auf Schraubklemmen-Adapter, Foto 2026-11-17).
 - `UNKNOWN`: Weitere elektrische Eigenschaften des Joystick-Moduls und seiner Potentiometer.
-- `UNKNOWN`: Farbreihenfolge der WS2812 (z. B. GRB) und Stromversorgung der Panels.
+- `UNKNOWN`: Stromversorgung der Panels. Farbreihenfolge der WS2812: Grün mit `GRB` bestätigt, Rot/Blau noch offen (siehe LED-Panels).
