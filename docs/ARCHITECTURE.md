@@ -52,7 +52,7 @@ Das Testprogramm erzeugt einen `Joystick` für GPIO 14, 34 und 35. Tasterereigni
 
 Entscheidung: eigene Bitmap-Schrift statt externer LED-Textbibliothek. Das hält den Renderer klein und host-testbar. Die Schrift zeichnet monochrom über boolesche Pixelzustände; der Aufrufer bestimmt die Farbe über `LedDisplay::setPixel()`.
 
-`Software/LedMatrix/LedMatrix.ino` ist ein Arduino-Sketch und zeigt „PIXELBOARD“ als Laufschrift auf der 32×16-Matrix. `LedDisplay::begin()` initialisiert dafür GPIO 25 und GPIO 26 als getrennte Datenleitungen für die beiden Panels. Die Laufschrift wurde am 10.11.2026 für ESP32 Dev Module und FastLED gebaut und laut Nutzer auf beiden Panels erfolgreich angezeigt. LED 0 und die Ausrichtung beider Panels wurden an der Hardware verifiziert; der systematische Eckpixeltest bleibt als LED-02 offen.
+`Software/LedMatrix/LedMatrix.ino` ist ein Arduino-Sketch und zeigt „PIXELBOARD“ als Laufschrift auf der 32×16-Matrix. `LedDisplay::begin()` initialisiert dafür GPIO 25 und GPIO 26 als getrennte Datenleitungen für die beiden Panels. Die Laufschrift wurde am 10.11.2026 für ESP32 Dev Module und FastLED gebaut und laut Nutzer auf beiden Panels erfolgreich angezeigt. LED 0 und die Ausrichtung beider Panels wurden an der Hardware verifiziert; der systematische Eckpixeltest (LED-02, `Software/LedEckenTest/`) wurde am 24.11.2026 bestanden.
 
 ## Netzwerk-Standalone-Tests (Dev 2)
 

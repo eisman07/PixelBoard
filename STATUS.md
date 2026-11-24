@@ -4,6 +4,7 @@ Stand: 2026-11-24 (Details in `KANBAN.md` und `docs/`)
 
 ## Aktueller Stand
 
+- **2026-11-24, LED-02 DONE (Noah, Branch `noah-dev1-led02-eckpixel`, von `main`):** `Software/LedEckenTest/` zeigt Ecken, Zeile 7/8, Spalte 15 und Diagonale; auf der Matrix laut Nutzer alles richtig, Host-Test `test_ledmatrix` unverändert grün. LED-07 liegt separat auf `noah-dev1-displaytask` (beide noch nicht gepusht).
 - **2026-11-24, Koray, INT-05 (Branch `koray-int05-moduswechsel`):** Moduswechsel per Joystick als Zustandsautomat `Software/Modus/ModusWechsel.h` (35 Host-Tests) und FreeRTOS-Test `Software/ModusTest/` auf dem ESP32 bestanden (alle Modi erreichbar, kurz/lang, Anzeige-Tasks per Event-Group pausiert). Bedienung ist ein Vorschlag für INT-01 (`docs/ARCHITECTURE.md`) → im Team bestätigen; Einbau wartet auf INT-04. Ticket bleibt IN PROGRESS. Aufbau-Befund: ESP32 steckte gedreht im Adapter (`docs/HARDWARE.md`).
 - **2026-11-24, NET-03 IN PROGRESS (Branch `clemens-net03-wlantask`):** gemeinsamer WlanTask `Software/WlanTask/WlanTask.h` (`wlanVerbunden()`, `wlanWarten()`, `wlanStatusLesen()`, Trenngrund-Ausgabe). Test WLAN aus/an auf einem ESP32-S3-Testboard bestanden (alle drei Stellvertreter-Tasks arbeiten nach Reconnect weiter, Anzeige lückenlos); das Projekt-ESP32 wurde zwischendurch nicht mehr am USB erkannt → Test dort ausstehend. Lehre: Hotspot „ClePhone“ sendete trotz Neustart zunächst nur 5 GHz (Grund 201); der Name unterscheidet Groß-/Kleinschreibung (`docs/TESTS.md`).
 

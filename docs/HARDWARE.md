@@ -69,7 +69,8 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 - **Bestätigt:** Ein einzelnes 8×32-Panel zeigte den Text „PIXEL“ mit `Software/LedMatrix/LedMatrix.ino`; Dateneingang an GPIO 25. Der Nutzer bestätigte die Anzeige nach erfolgreichem Upload.
 - **Bestätigt laut Nutzer (2026-11-10):** Die Laufschrift „PIXELBOARD“ wird mit beiden separat angeschlossenen Panels angezeigt; oberes Panel an GPIO 25, unteres Panel an GPIO 26. Der Test belegt die Ausgabe über beide Kanäle.
 - **Bestätigt laut Nutzer (2026-11-10):** Diagnose markiert bei beiden Panels LED 0 oben links und LED 1 darunter. Nach Entfernen der zuvor angenommenen 180°-Drehung läuft „PIXELBOARD“ aufrecht und durchgehend über beide Panels; die logische Anordnung ist 32×16.
-- **Noch nicht geprüft:** Systematischer Test der vier Matrixecken. Die genaue Versorgung und die Farbreihenfolge bleiben UNKNOWN.
+- **Bestätigt laut Nutzer (2026-11-24, LED-02):** Mit `Software/LedEckenTest/` liegen (0,0), (31,0), (0,15) und (31,15) exakt in den vier äußeren Ecken; Zeile 7 ist die unterste Zeile des oberen, Zeile 8 die oberste Zeile des unteren Panels; Spalte 15 und die Diagonale (2y, y) laufen ohne Lücke oder Versatz über den Übergang. Das Mapping in `LedMatrix.h` stimmt damit für die ganze 32×16-Matrix.
+- **Noch nicht geprüft:** Die genaue Versorgung und die Farbreihenfolge bleiben UNKNOWN.
 
 ### ESP32 im Klemmen-Adapter (2026-11-24, Koray)
 
