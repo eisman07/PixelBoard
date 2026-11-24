@@ -22,4 +22,5 @@ Projektregeln und Struktur stehen in `AGENTS.md` (gemeinsam mit anderen Agenten 
 - Host-Test Joystick-Richtung: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../Joystick test_joystickrichtung.cpp -o test_joystickrichtung && ./test_joystickrichtung`
 - Host-Test Joystick-Klasse: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -Istubs -I../Joystick test_joystick.cpp -o test_joystick && ./test_joystick`
 - Host-Test DHT22-Plausibilität: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../DHT22_Test test_dhtmesswert.cpp -o test_dhtmesswert && ./test_dhtmesswert`
+- Host-Test Moduswechsel: `cd Software/tests && g++ -std=c++11 -Wall -Wextra -I../Modus -I../Joystick test_moduswechsel.cpp -o test_moduswechsel && ./test_moduswechsel`
 - Koray ist laut `KANBAN.md` Dev 3: Sensor / Joystick / Snake / Sheets (CLOUD-02).
