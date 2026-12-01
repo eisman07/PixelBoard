@@ -70,11 +70,17 @@ Der Taster des aktuell zu implementierenden Joysticks wird als `INPUT_PULLUP` ko
 - **Bestätigt laut Nutzer (2026-11-10):** Die Laufschrift „PIXELBOARD“ wird mit beiden separat angeschlossenen Panels angezeigt; oberes Panel an GPIO 25, unteres Panel an GPIO 26. Der Test belegt die Ausgabe über beide Kanäle.
 - **Teilweise bestätigt laut Nutzer (2026-11-24, LED-07):** Mit der Einstellung `GRB` (`PIXELBOARD_LED_COLOR_ORDER`) erscheint `CRGB(0, 255, 0)` grün (Laufschrift in `Software/DisplayTaskDemo/`). Damit liegt Grün an der richtigen Stelle; ob Rot und Blau vertauscht sind (GRB vs. GBR), ist noch nicht geprüft (z. B. mit rotem Futter in `Software/SnakeTask/`).
 - **Bestätigt laut Nutzer (2026-11-10):** Diagnose markiert bei beiden Panels LED 0 oben links und LED 1 darunter. Nach Entfernen der zuvor angenommenen 180°-Drehung läuft „PIXELBOARD“ aufrecht und durchgehend über beide Panels; die logische Anordnung ist 32×16.
-- **Noch nicht geprüft:** Systematischer Test der vier Matrixecken. Die genaue Versorgung bleibt UNKNOWN; von der Farbreihenfolge ist nur Grün bestätigt (2026-11-24).
+- **Bestätigt laut Nutzer (2026-11-24, LED-02):** Mit `Software/LedEckenTest/` liegen (0,0), (31,0), (0,15) und (31,15) exakt in den vier äußeren Ecken; Zeile 7 ist die unterste Zeile des oberen, Zeile 8 die oberste Zeile des unteren Panels; Spalte 15 und die Diagonale (2y, y) laufen ohne Lücke oder Versatz über den Übergang. Das Mapping in `LedMatrix.h` stimmt damit für die ganze 32×16-Matrix.
+- **Noch nicht geprüft:** Die genaue Versorgung bleibt UNKNOWN; von der Farbreihenfolge ist nur Grün bestätigt (2026-11-24).
+
+### ESP32 im Klemmen-Adapter (2026-11-24, Koray)
+
+- Das ESP32-Board muss so im Adapter stecken, dass der Aufdruck **3V3** auf dem ESP32 neben der Adapter-Klemme **3V3** liegt (und CLK neben CLK). Um 180° gedreht hängt jede Klemme an einem anderen Pin: Am 2026-11-24 landete der Joystick dadurch u. a. auf GPIO 2, der Upload scheiterte mit „Wrong boot mode detected (0xb)“, die Achsen zeigten Unsinn.
+- Erkennungsmerkmal: Startmeldung bei 115200 Baud `boot:0x13` = normal; `0xb`/`0x1b` = GPIO 2 beim Start high.
 
 ### WLAN für den ESP32 (2026-11-17, Koray)
 
-- Der ESP32 empfängt nur **2,4 GHz**. Handy-Hotspots senden oft nur auf 5 GHz und sind dann im Scan unsichtbar (Status 1 „SSID nicht gefunden“). Google Pixel: Hotspot-Einstellung „Kompatibilität erweitern“ einschalten; iPhone: „Kompatibilität maximieren“.
+- Der ESP32 empfängt nur **2,4 GHz**. Handy-Hotspots senden oft nur auf 5 GHz und sind dann im Scan unsichtbar (Status 1 „SSID nicht gefunden“). Google Pixel: Hotspot-Einstellung „Kompatibilität erweitern“ einschalten; iPhone: „Kompatibilität maximieren“. Nach dem Umschalten den Hotspot aus- und wieder einschalten; am 2026-11-24 blieb er sonst auf 5 GHz. Trenngrund im WlanTask (NET-03): 201 = Netz nicht gefunden. Der WLAN-Name unterscheidet Groß-/Kleinschreibung.
 - `Reason: 15 - 4WAY_HANDSHAKE_TIMEOUT` in der Debug-Ausgabe (`DebugLevel=debug`) bedeutet bei WPA2 ein falsches Passwort.
 
 ## Unbekannt
